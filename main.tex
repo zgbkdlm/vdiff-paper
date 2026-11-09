@@ -1,0 +1,186 @@
+\documentclass[twoside,11pt]{article}
+
+% Any additional packages needed should be included after jmlr2e.
+% Note that jmlr2e.sty includes epsfig, amssymb, natbib and graphicx,
+% and defines many common macros, such as 'proof' and 'example'.
+%
+% It also sets the bibliographystyle to plainnat; for more information on
+% natbib citation styles, see the natbib documentation, a copy of which
+% is archived at http://www.jmlr.org/format/natbib.pdf
+
+% Available options for package jmlr2e are:
+%
+%   - abbrvbib : use abbrvnat for the bibliography style
+%   - nohyperref : do not load the hyperref package
+%   - preprint : remove JMLR specific information from the template,
+%         useful for example for posting to preprint servers.
+%
+% Example of using the package with custom options:
+%
+% \usepackage[abbrvbib, preprint]{jmlr2e}
+
+\PassOptionsToPackage{round, authoryear}{natbib}
+\usepackage[preprint, nohyperref]{jmlr2e}
+
+% Definitions of handy macros can go here
+
+% Encodings
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+% Layout
+\usepackage{microtype}
+
+% Maths
+\usepackage{amsmath, amssymb, bm, mathtools}
+
+% Bibs
+\usepackage[round, authoryear]{natbib}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{multirow}
+
+% Misc
+\usepackage{hyperref}
+\hypersetup{colorlinks=false, hidelinks}
+
+% User commands
+\input{zmacro}
+
+\usepackage{dsfont}
+\newcommand{\indicator}{\mathds{1}}
+
+\usepackage[linesnumbered,lined,ruled,vlined,algo2e]{algorithm2e}
+\SetKw{KwForIn}{in}
+\SetKwInput{KwInputs}{Inputs}
+\SetKwInput{KwOutputs}{Outputs}
+
+% Heading arguments are {volume}{year}{pages}{date submitted}{date published}{paper id}{author-full-names}
+
+\usepackage{lastpage}
+\jmlrheading{23}{2022}{1-\pageref{LastPage}}{1/21; Revised 5/22}{9/22}{21-0000}{Author One and Author Two}
+
+% Short headings should be running head and authors last names
+
+\ShortHeadings{Exact time reversal of fractional generative diffusion models}{Exact time reversal of fractional generative diffusion models}
+\firstpageno{1}
+
+\begin{document}
+
+\title{Exact time reversal of fractional generative diffusion models}
+
+\author{\name Author One \email one@stat.washington.edu \\
+       \addr Department of Statistics\\
+       University of Washington\\
+       Seattle, WA 98195-4322, USA
+       \AND
+       \name Author Two \email two@cs.berkeley.edu \\
+       \addr Division of Computer Science\\
+       University of California\\
+       Berkeley, CA 94720-1776, USA}
+
+\editor{My editor}
+
+\maketitle
+
+\begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
+In this paper we study the time reversal of generative diffusion models driven by a fractional Brownian motion of arbitrary Hurst index. 
+Unlike prior establishments, our time reversal theorem is exact and is in closed form. 
+Furthermore, the computation needed for simulating the reversal is no more than that of a standard diffusion model, and that the fractional reversal can reuse their pre-trained score models. 
+We also show the conditional versions of the time reversal in closed form, in the sense of Doob's transform and Feynman--Kac path potentials, enabling inference-time posterior sampling applications. 
+\end{abstract}
+
+\begin{keywords}
+  Generative diffusion models, fractional Brownian motion, time reversal, stochastic differential equations, conditional sampling, Feynman--Kac
+\end{keywords}
+
+\section{Introduction}
+\label{sec:intro}
+Diffusion models have been recent prominence in generative sampling [xx].
+Consider a data distribution $\pi$, a Brownian motion $\mathring{W}$, and a time interval $[0, T]$. 
+The goal is to sample from $\pi$. 
+The core of generative diffusion models in its simplest setting, consists in constructing a noising process defined by 
+%
+\begin{equation*}
+    \mathring{X}_t = \mathring{X}_0 + \mathring{W}_t, \quad \mathring{X}_0 \sim \pi, \quad t\in[0, T], 
+\end{equation*}
+%
+and then try to identify a reverse-time process $\mathring{Y}$ such that 
+%
+\begin{equation*}
+    \mathring{Y}_0 \sim \pi_{\mathrm{ref}}, \quad \mathring{Y}_T \sim \pi, 
+\end{equation*}
+%
+and that the process $\tau\mapsto\mathring{Y}_\tau$ can be progressively simulated starting from a reference distribution $\pi_{\mathrm{ref}}$. 
+Diffusion models are successful because they break down a static sampling problem, which is hard, into to simulating dynamical system subproblems annealed in surrogate time, which are easier. 
+
+The construction of such a reversal $\mathring{Y}$ is not unique. 
+The reversal specifications above ask for solving a stochastic process satisfying only two marginal constraints, which gives an ill-posed problem. 
+To address this, the canonical construction, in the sense of Anderson--Haussmann--Pardoux~\citep{Haussmann1986}, choose/define the reversal as 
+%
+\begin{equation*}
+    \mathring{Y}_\tau \coloneqq \mathring{X}_{T -\tau}, \quad \tau \in [0, T], 
+\end{equation*}
+%
+adapted to the filtration $\sigma(\mathring{X}_{T -\tau}; s\leq \tau)$. 
+\citet{Anderson1982} show that the reversal $\mathring{Y}$ can be represented by a semimartingale driven by a Brownian motion adapted to that filtration. 
+In the format of It\^{o} stochastic differential equation (SDE), the drift and dispersion can be derived in closed form by matching the forward and reverse infinitesimal generators~\citep{Anderson1982}. 
+
+The Anderson--Haussmann--Pardoux's construction is strong, in the sense that 
+
+\section{Problem formulation}
+\label{sec:problem-form}
+
+\section{Main results}
+\label{sec:main}
+
+\subsection{Extension to Ornstein--Uhlenbeck noising with $d > 1$}
+
+\section{Numerical scheme}
+
+\section{Conditional fractional generative diffusion models}
+
+\section{Related work}
+
+\section{Experiments}
+
+\section{Discussion}
+Here discuss philosophy of fractional noises honestly.
+
+\section{Conclusion}
+
+\citet{Ascione2024}
+
+% Acknowledgements and Disclosure of Funding should go at the end, before appendices and references
+
+\acks{All acknowledgements go at the end of the paper before appendices and references.
+Moreover, you are required to declare funding (financial activities supporting the
+submitted work) and competing interests (related financial activities outside the submitted work).
+More information about this disclosure can be found on the JMLR website.}
+
+% Manual newpage inserted to improve layout of sample file - not
+% needed in general before appendices/bibliography.
+
+\newpage
+
+\appendix
+\section{}
+\label{app:theorem}
+
+% Note: in this sample, the section number is hard-coded in. Following
+% proper LaTeX conventions, it should properly be coded as a reference:
+
+%In this appendix we prove the following theorem from
+%Section~\ref{sec:textree-generalization}:
+
+\section{}
+
+\noindent
+
+\vskip 0.2in
+%\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

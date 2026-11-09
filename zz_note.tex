@@ -1,0 +1,1005 @@
+\documentclass[]{article}
+
+% Encodings
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+% Layout
+\usepackage{microtype}
+
+% Maths
+\usepackage{amsmath, amssymb, bm, mathtools, amsthm}
+
+% Bibs
+\usepackage[round, authoryear]{natbib}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{multirow}
+
+% Misc
+\usepackage{hyperref}
+\hypersetup{colorlinks=false, hidelinks}
+
+% User commands
+\input{zmacro}
+
+\usepackage{dsfont}
+\newcommand{\indicator}{\mathds{1}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\usepackage[linesnumbered,lined,ruled,vlined,algo2e]{algorithm2e}
+\SetKw{KwForIn}{in}
+\SetKwInput{KwInputs}{Inputs}
+\SetKwInput{KwOutputs}{Outputs}
+
+%opening
+\title{Exact time reversal of fractional diffusion model}
+\author{Zheng Zhao}
+\date{15.09.2026}
+
+\begin{document}
+
+    
+    \maketitle
+    
+    \begin{abstract}
+        Diffusion processes and the time reversal theorem are key in generative modelling. 
+        In this paper, we show the corresponding time reversal for noising-denoising diffusion processes but the noise is driven by a fractional Brownian motion of arbitrary Hurst index. 
+        Unlike prior establishment, our result is \emph{exact} by construction and is computationally as easy as a standard diffusion model, even without training.
+    \end{abstract}
+
+    \section{Preliminaries}
+    Consider a data distribution $\pi$ and a Brownian motion $\mathring{W}$. 
+    The core of generative diffusion model is built on a noising process defined by
+    %
+    \begin{equation*}
+        \mathring{X}_t = \mathring{X}_0 + \mathring{W}_t, \quad \mathring{X}_0 \sim \pi, \quad t\in[0, T], 
+    \end{equation*}
+    %
+    and trying to identify a reversal process $\mathring{Y}_\tau$ such that 
+    \begin{itemize}
+        \item $\mathring{Y}_0 \sim \pi_T$, 
+        \item $\mathring{Y}_T \sim \pi$, 
+        \item and that $\tau\mapsto\mathring{Y}_\tau$ is ``progressively simulate-able'', e.g., a Markov process but doesn't have to be.
+    \end{itemize}
+    
+    The construction for such a reversal $\mathring{Y}$ is \emph{not unique}. 
+    The canonical construction, in the sense of Anderson--Haussmann, is defined as 
+    %
+    \begin{equation*}
+        \mathring{Y}_\tau \coloneqq \mathring{X}_{T - \tau}
+    \end{equation*}
+    %
+    adapted to the filtration $\sigma(\mathring{X}_{T - s}; s\leq \tau)$. 
+    Then, it is possible to explicitly write down $\mathring{Y}_\tau$ as a semimartingale driven by a Brownian motion adapted to that filtration, in the format of another (reverse-time) SDE, by matching the forward and reverse infinitesimal generators [cite other proof techniques xx] and then + martingale problem. 
+    Other useful and weaker reversal constructions have been developed as well, for example, Schr\"{o}dinger bridge and stochastic interpolants, which differ in the specification of the path measures, since the three requirements above said nothing about the intermediate path giving a freedom of choice.     
+    But we consider them out of the scope, and focus on the Anderson--Haussmann type of path construction.
+    
+    \section{Problem formulation}    
+    In this paper, we study a different generative model, where the driving term is a fractional Brownian motion (fBM) $B$ (of Hurst index $H$)\footnote{Throughout, standard and fractional Brownian motions are always denoted by $W$ and $B$, respectively. Since our results are generic in the Hurst index, its notation $H$ will not be explicitly written out unless otherwise stated.}
+    %
+    \begin{equation}
+        X_t \coloneqq X_0 + B_t, \quad X_0 \sim \pi, \quad t\in[0, T]. 
+        \label{equ:fwd}
+    \end{equation}
+    %
+    Define the reversal construction
+    %
+    \begin{equation}
+        Y_\tau \coloneqq X_{T - \tau}, \quad \tau \in [0, T], \quad \calF^Y_\tau\coloneqq\sigma(Y_s; s\leq \tau)
+        \label{equ:rev}
+    \end{equation}
+    %
+    Our goal is to explicitly write out a representation of $Y$ such that
+    %
+    \begin{itemize}
+        \item $Y_\tau$ is ``semimartingale''-\textbf{like}, where the driving noise is adapted to $\calF^Y_\tau$ and does not depend on the data distribution $\pi$.
+        \item The path-memory should be progressively encoded in the drift.
+    \end{itemize}
+    %
+    
+    However, achieve such a representation above is not as straightforward as in for a standard diffusion models [xx]. 
+    The main problem is that $B$ ($H\neq 1/2$) is not a semimartingale in itself, and as such $Y_\tau = Y_0 + B_{T-\tau} - B_T$ cannot be a semimartingale neither. 
+    It would be no longer called a diffusion process formally. 
+     
+    Nobis et al., 2024 avoided the problem via Markovian \emph{approximation}. 
+    The gist is to choose a specific type of fractional Brownian motion who admits a Markov approximation $B_t^J \approx \sum_{j=1}^J \omega_j \, \Box_t^j$, where $\lbrace \Box^j\rbrace$ are correlated OU processes. 
+    Substituting such an approximation then gives a conventional augmented nosing-denoising diffusion model, and the standard reversal theorems immediately apply.
+    
+    However, I believe that Nobis et al., 2024's construction is in some sense sub-optimal, and their experiments results are a bit misleading. 
+    More specifically:
+    %
+    \begin{itemize}
+        \item For the noising type in Equation~\eqref{equ:fwd}, the Markov approximation is not necessary at all. 
+        It is feasible to identify the reversal $Y$ \emph{exactly} using the Molchan--Golosov fBM.
+        I would not start with trying to find a Markov project for the reversal at the first place and then show the convergence. 
+        Even if the Markov approximation converges, it is still unclear what the object that it converges to. 
+        \item IMO the practical difference between a fractional and standard diffusion model is very little. See the Limitation section. 
+        The experiments in Nobis 2024 showed some marginal improvements, but I believe that these are either lucky cases or the Markov approximation or the time scheduling did something implicitly hard to justify. 
+        \item The construction needs training (double-check).
+    \end{itemize}
+    %
+    In the final part of the appendix in Nobis, I see why they got stuck deriving the exact reversal, because their aim to get a Markov reversal is already a dead end at the first place. 
+    The \emph{goal} itself must change and use a different technique that generalises to fractional Brownian as well.
+    
+    Hence, the main contribution of this paper, is an exact and computational representation of the reversal in the fractional regime. 
+    Moreover, the representation is training-free and it can take on any pre-trained diffusion model and convert it to a fractional one at no cost, for arbitrary $H$. 
+    
+    \section{Main results}
+    Now we show how to explicitly write out the reversal $Y$. 
+    The overall proof idea is to show that under a generative filtration, the reversal does admit a semimartingale\textbf{-like} decomposition driven by a Brownian motion, conditioned on another true semimartingale. 
+    This is the core difference compared to Nobis as our goals are already different: no Markov approximation thingy at all.
+    The gist is based on the analogue that: if an fBM can be Volterra represented, then how about we represent the reversal as a Volterra represented too, driven by a semimartingale.
+    
+    For pedagogy, in this section we focus on $d=1$ and the specific Gaussian noising as in Equation~\eqref{equ:fwd}. 
+    Generalisations to arbitrary $d$ and noisings will be given in xx. 
+    
+    First, define the fBM that we use is of Molchan--Golosov type which does admit the Volterra representation at finite time. 
+    
+    \begin{definition}[fBM]
+        A zero-mean Gaussian process $B$ is said to be an $H$-fBM if $B_0 = 0$ almost surely and 
+        %
+        \begin{equation}
+            \cov{B_t, B_s} = \frac{1}{2}\,\bigl(t^{2 \, H} + s^{2 \, H} - \abs{t-s}^{2 \, H} \bigr) \coloneqq C(t, s).
+        \end{equation}
+        %
+        Moreover, it is called a Molchan--Golosov fBM if
+        %
+        \begin{equation}
+            B_t = \int^t_0 K(t, s) \diff W_s, \quad t \in[0, T],
+        \end{equation}
+        %
+        where the Volterra kernel~\citep{Jost2006, Sottinen2017} is 
+        %
+        \begin{equation}
+            \begin{split}
+                K(t, s) &\coloneqq c_H^{1/2}\,\Bigl[\Bigl(\frac{t \, (t-s)}{s}\Bigr)^{H-\frac{1}{2}} - \Bigl(H-\frac{1}{2}\Bigr) \, s^{\frac{1}{2}-H} \int^t_s r^{H-\frac{3}{2}} \, (r-s)^{H-\frac{1}{2}} \diff r \Bigr],\\
+                c_H &= \frac{2 \, H \, \Gamma(\frac{3}{2}-H)}{\Gamma(H+\frac{1}{2}) \, \Gamma(2-2\,H)}.
+                \label{equ:molchan-golosov}
+            \end{split}
+        \end{equation}
+        %
+        This fBM we use is different from that of Nobis et al.
+        It may not have a similar Markov projection as in Riemann--Liouville type.
+    \end{definition}
+    
+    Recall the forward $X_t = X_0 + B_t$ and the defined reversal
+    %
+    \begin{equation}
+        Y_\tau \coloneqq X_{T - \tau}, \quad \tau \in [0, T], \quad \calF^Y_\tau\coloneqq\sigma(Y_s; s\leq \tau).
+    \end{equation}
+    %
+    We first need to identify the essential information $\calF^Y$ needed to drive $Y$ in the generative time. 
+    To see this, define the reverse-incremental process 
+    %
+    \begin{equation}
+        \overline{B}_\tau \coloneqq B_T - B_{T - \tau}, \quad \tau\in[0, T].
+    \end{equation}
+    %
+    Obviously, $\overline{B}$ is an $H$-fBM too, because $\expec{\overline{B}_\tau}=0$ and $\cov{\overline{B}_t, \overline{B}_s} = C(t, s)$. 
+    And $\overline{B}$ is $X_0$ independent. 
+    This does \emph{not} hold for the Riemann--Liouville construction used in Nobis et al.
+    The key observation is 
+    %
+    \begin{equation}
+        Y_\tau = Y_0 - \overline{B}_\tau = Y_0 - \int^\tau_0 K(\tau, s) \diff \overline{W}_s, \quad \calF_\tau\coloneqq\calF^{\overline{B}}_\tau=\calF^{\overline{W}}_\tau \coloneqq \sigma(\overline{W}_s; s\leq \tau),
+    \end{equation}
+    %
+    where $\overline{W}$ is a Brownian motion in its own filtration. 
+    (Note that this kernel $K$ is defined for $\overline{B}$ which is in the $\tau$-time, not the forward as in Definition 1)
+    The all information needed to run $Y$ without knowing $X_0$ is clearly a ``generative filtration'' denoted by
+    %
+    \begin{equation}
+        \calG_\tau \coloneqq \sigma(Y_0) \vee \calF_\tau.
+    \end{equation}
+    %
+    Moreover, the driving process $\overline{W}_\tau$ will no longer be a Brownian motion with respect to $\calG_\tau$, because $Y_0 = X_T = X_0 + \overline{B}_T$ encodes the future information relative to $\overline{W}_\tau$. 
+    Now the catch is to show that $\overline{W}_\tau$ becomes a Brownian motion in $\calG_\tau$ by involving an additional drift term, like in any standard diffusion bridge constructions. 
+    Therefore $Y_\tau$ will become a process driven by that Brownian motion in the generative filtration $\calG_\tau$. 
+    This is the goal.
+    Then we have the following result.
+    
+    \begin{lemma}
+        For any $\tau \in[0, T)$, define 
+        %
+        \begin{equation}
+            M_\tau \coloneqq \int^\tau_0 K(T, s) \diff \overline{W}_s, \quad R_\tau \coloneqq \int^T_\tau K(T, s) \diff \overline{W}_s
+            \label{equ:m-r}
+        \end{equation}
+        %
+        which split $\overline{B}_T = M_\tau + R_\tau$ at time $\tau$. 
+        Define 
+        %
+        \begin{equation}
+            Z_\tau \coloneqq Y_0 - M_\tau = X_0 + R_\tau,
+            \label{equ:z}
+        \end{equation}
+        %
+        then for any $0\leq \tau < \tau+\Delta < T$, 
+        %
+        \begin{equation}
+            \expecbig{\overline{W}_{\tau+\Delta} - \overline{W}_\tau \cond \calG_\tau} = -\grad\log \pi_\tau(Z_\tau)\int^{\tau+\Delta}_\tau K(T, s) \diff s
+        \end{equation}
+        %
+    \end{lemma}
+    %
+    \begin{proof}
+        Based on the definition of $Z_\tau$, we have $Y_0 = Z_\tau + M_\tau$, so that $\calG_\tau = \sigma(Z_\tau) \vee \calF_\tau$. 
+        Thus for any random variable $\Omega$ independent of $\calF_\tau$ we have $\expec{\Omega \cond \calG_\tau} = \expec{\Omega \cond Z_\tau}$. 
+        The idea is that the increment $\overline{W}_{\tau + \Delta} - \overline{W}_\tau$ is correlated with $R_\tau$, and that we know the statistics of $R_\tau$ via Tweedie's formula, we can use Gaussian regression to derive for the increment. 
+        Based on these, we have 
+        %
+        \begin{equation}
+            \expecbigg{\int^{T}_\tau \phi(s) \diff \overline{W}_s \condbig \calG_\tau} = \expecbigg{\int^{T}_\tau \phi(s) \diff \overline{W}_s \condbig Z_\tau}
+        \end{equation}
+        %
+        where by considering $\Omega = \int^T_\tau \phi(s) \diff \overline{W}_s$ here. 
+        We know that $(\Omega, R_\tau)$ is jointly Gaussian, especially by regression
+        %
+        \begin{equation}
+            \begin{split}
+                \expec{\Omega} &= 0 = \expec{R_\tau}, \\
+                \varr{\Omega} &=\int^T_t \phi(s)^2\diff s, \quad \varr{R_\tau} = \int^T_\tau K(T, s)^2 \diff s \coloneqq v_\tau, \\
+                \expec{\Omega \cond R_\tau} &= \int^T_\tau \phi(s) \, K(T, s) \diff s \, v_\tau^{-1} \, R_\tau.
+            \end{split}
+        \end{equation}
+        %
+        So 
+        %
+        \begin{equation}
+            \begin{split}
+                \expec{\Omega \cond Z_\tau} &= \expecbig{\expec{\Omega \cond R_\tau, Z_\tau} \cond Z_\tau} = \expecbig{ \expec{\Omega \cond R_\tau} \cond Z_\tau} \\
+                &= \int^T_\tau \phi(s) \, K(T, s) \diff s \, v_\tau^{-1} \expec{R_\tau \cond Z_\tau} \\
+                &= -\int^T_\tau \phi(s) \, K(T, s) \diff s \, \grad\log \pi_\tau(Z_\tau),
+            \end{split}
+            \label{equ:reg-tweedie}
+        \end{equation}
+        %
+        where the last line is given by Tweedie's formula, and $\pi_\tau$ stands for the PDF of $Z_\tau$. 
+        To recover the lemma result, just choose $\phi = \indicator_{[\tau, \tau+\Delta]}$.
+    \end{proof}
+    
+    The lemma above has a few important messages. 
+    Knowing $Y_0$ and $M_\tau$ is equivalent to knowing how the data $X_0$ is noised by $R_\tau$, so $Z_\tau$ is the statistics essential to drive $Y_\tau$ in the generative time. 
+    Moreover, if we know $Y_0$ and $M_\tau$, this is essential for driving $Z_\tau$. 
+    Finally, the final result of the lemma gives a hint that $-\grad\log\pi_\tau(Z_\tau) \, K(T, \tau)$ may be \textbf{the} drift at $\Delta \to 0$. 
+    This is indeed true, as shown in conjunction in the following theorem.
+    
+    \begin{remark}[Recycling pre-trained diffusion]
+        Recall $Z_\tau = X_0 + R_\tau$ and $\pi_\tau(z) = \int \mathsf{N}(z; x_0, v_\tau) \diff \pi(x_0)$ is its distribution. 
+        If someone has trained a standard Brownian motion driven diffusion model, it is immediately ready to use in the fractional version. 
+        Define the score associated with a standard Brownian diffusion:
+        %
+        \begin{equation}
+            s(x, t) \coloneqq \grad\log \int \mathsf{N}(x; x_0, t)  \diff \pi(x_0),
+        \end{equation}
+        %
+        then $\grad\log\pi_\tau(z) = s(z, v_\tau)$. 
+        Hence, recycling is possible provided that $\max_\tau v_\tau \leq T$, i.e., the feasible setting $\lbrace (H, T) \colon T^{2 \, H} - T \leq 0 \rbrace$. 
+        This is yet another advantage compared to that of Nobis et al.
+        Special note on $v_\tau$ that this $v$ operates on the reverse time, thus $v_0$ is the variance of the terminal of the noising. 
+    \end{remark}
+    
+    \begin{theorem}[Exact fractional reversal]
+        \label{thm:rev}
+        Almost surely for every $\tau\in[0, T]$, 
+        %
+        \begin{equation}
+            \begin{split}
+                Y_\tau &= Y_0 - \int^\tau_0 K(\tau, u) \diff W_u + \int^\tau_0 K(\tau, u) \, K(T, u) \, s(Z_u, v_u) \diff u, \\
+                Z_\tau &= Y_0 - \int^\tau_0 K(T, u) \diff W_u + \int^\tau_0 K(T, u)^2\, s(Z_u, v_u) \diff u, \\
+                Z_0 &= Y_0= X_T, \quad Z_T=Y_T=X_0. 
+                \label{equ:exact-f-rev}
+            \end{split}
+        \end{equation}
+        %
+        where $W$ is a $\calG$-Brownian motion defined in Equation~\eqref{equ:w-brownian}.
+    \end{theorem}
+    %
+    \begin{proof}
+        Recall $Y_\tau = Y_0 - \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ and $Z_\tau = Y_0 - \int^\tau_0 K(T, s) \diff \overline{W}_s$. 
+        We only need to find the drift such that we get a Brownian motion in $\calG$ and then substitute. 
+        To proceed, based on the guessed drift, define 
+        %
+        \begin{equation}
+            \begin{split}
+                W_\tau &\coloneqq \overline{W}_\tau + \int^\tau_0\grad\log \pi_s(Z_s) \, K(T, s) \diff s\\
+                &= \overline{W}_\tau + \int^\tau_0 s(Z_u, v_u) \, K(T, u) \diff u,
+                \label{equ:w-brownian}
+            \end{split}
+        \end{equation}
+        %
+        where for notation simplicity we have assumed that a given score $s$ is usable. 
+        To show that $W_\tau$ is a $\calG_\tau$-Brownian motion, by Levy's characterisation, it suffices to show that $W_\tau$ is a $\calG_\tau$-local martingale with quadratic variation $\tau$, and $\expecbig{\int^\tau_0 \abs{W_\tau} \diff \tau} <\infty$. 
+        For the martingale part, 
+        %
+        \begin{equation*}
+            \begin{split}
+                \expec{W_{\tau+\Delta} - W_\tau \cond \calG_\tau} &= \expecBig{\overline{W}_{\tau+\Delta} - \overline{W}_\tau + \int^{\tau+\Delta}_\tau s(Z_u, v_u) \, K(T, u) \diff u \condbig \calG_\tau} \\
+                &=  \int^{\tau+\Delta}_\tau K(T, u)\expec{s(Z_u, v_u) - s(Z_\tau, v_\tau) \cond \calG_\tau} \diff u \\
+                &=0
+            \end{split}
+        \end{equation*}
+        %
+        where $s(Z_\tau, v_\tau)$ is a $\calG$-martingale because $\expec{R_u \cond \calG_u} = \expec{R_u \cond Z_u} = -v_u \, s(Z_u, v_u)$ and 
+        %
+        \begin{equation}
+            \begin{split}
+                \expec{s(Z_u, v_u) \cond \calG_\tau} = \expecbig{ -v_u^{-1}\expec{R_u \cond \calG_u} \cond \calG_\tau } = -v_u^{-1} \expec{R_u \cond Z_\tau}.
+            \end{split}
+        \end{equation}
+        %
+        Note that $Z_\tau = X_0 + R_\tau$ and $Z_u = X_0 + R_u$, so $\expec{R_u \cond Z_\tau} = \expecbig{\expec{R_u \cond R_\tau, Z_\tau} \cond Z_\tau} = \expecbig{\expec{R_u \cond R_\tau} \cond Z_\tau}$. 
+        Note that $\cov{R_u, R_\tau} = \int^T_{\max(u, \tau)} K(T, s)^2 \diff s = v_{\max(u, \tau)}$, so by Gaussian regression $\expec{R_u \cond Z_\tau} = -v_u \, s(Z_\tau, v_\tau)$ for $u\geq\tau$. 
+        Therefore 
+        %
+        \begin{equation*}
+            \expec{s(Z_u, v_u) \cond \calG_\tau} = s(Z_\tau, v_\tau),
+        \end{equation*}
+        %
+        and $W$ is a local martingale. 
+        For the integrability, check
+        %
+        \begin{equation}
+            \begin{split}
+                \expecBig{\int^\tau_0 \abs{s(Z_u, v_u)\, K(T, u)} \diff u} &\leq \int^\tau_0 \expec{\abs{s(Z_u, v_u) \, K(T, u)}}\diff u \\
+                &\leq \int^\tau_0 K(T, u) \, v_u^{-\frac{1}{2}} \diff u < \infty
+            \end{split}
+        \end{equation}
+        %
+        for all $\tau \in[0, T]$, see appendix (todo). 
+        For the quadratic variation part, see the appendix (todo).
+        Thus, $W_\tau$ is a $\calG_\tau$-Brownian motion.
+        Finally, substituting (perhaps needs some justification) Equation~\eqref{equ:w-brownian} into $Y_\tau = Y_0 - \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ and $Z_\tau = Y_0 - \int^\tau_0 K(T, s) \diff \overline{W}_s$ gives the final result.
+    \end{proof}
+    
+    The main take-away from the theorem above is that although the reversal $Y$ is not a semimartingale, the process $Z$ is, and that $Y_\tau$ is an fBM driven process with additional drift that encodes the past memory from $(Z_\tau)_{0\leq s\leq \tau}$. 
+    
+    \subsection{The numerical aspect of the reversal}
+    \label{sec:numerics}
+    The Euler--Maruyama is a common method to simulate fractional driven differential equations, and its convergence rate has also been well understood~\citep{Hu2016, Ascione2024}. 
+    However, the specific reversal equation here is more closer to a Volterra equation, as we actually do not have an integration of fBM with respect to an adapted process. 
+    For this reason, we also avoid the problem of dealing with rough path. 
+    The problem we are dealing here is more like deterministic integrations. 
+    
+    The standard Euler--Maruyama integrator is not an efficient approach for the reversal for a few reasons. 
+    First, the kernel $K$ is singular at diagonal and at $K(\cdot, 0)$, for which a left-point based Euler method needs to evaluate.
+    Second, the Euler method does not specifically leverage the properties of the Molchan--Golosov kernel. 
+    As such, in this section, we aim to develop a more efficient and specific integration method for the given reversal. 
+    
+    Define a time partition $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$, and the goal is to numerically approximate the path $\lbrace Y_{\tau_i}\colon i=0, 1,\ldots, N \rbrace$ at the times. 
+    Write 
+    %
+    \begin{equation*}
+        \begin{split}
+            Y_{\tau_i} &= Y_0 - \sum_{j=1}^i \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, u)\diff W_u + \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, u) \, K(T, u) \, s(Z_u, v_u) \diff u, \\
+            Z_{\tau_i} &= Z_0 - \int_{0}^{\tau_i} K(T, u) \diff W_u + \int_{0}^{\tau_i} K(T, u)^2 \, s(Z_u, v_u) \diff u,  
+        \end{split}
+    \end{equation*}
+    %
+    Clearly, the most annoying parts are the integrals against the kernel $K$. 
+    Fortunately, in Appendix~\ref{app:fractional-cal} we show that the predictive variance 
+    %
+    \begin{equation*}
+        V(s, \tau) \coloneqq \int_0^{\tau} K(s, u)^2 \diff u, \quad 0\leq \tau \leq s \leq T, \quad V_{i, j} \coloneqq V(\tau_i, \tau_j) - V(\tau_i, \tau_{j-1}),
+    \end{equation*}
+    %
+    is available in closed form (up to machine precision). 
+    Bases on this, we can use use the approximations 
+    %
+    \begin{equation}
+        \begin{split}
+            \int_{\tau_{j-1}}^{\tau_j} K(T, u)^2 \, \phi(u) \diff u &\approx \phi(\tau_{j-1})\, V_{N, j}, \\
+            \int_{\tau_{j-1}}^{\tau_j} K(\tau_i, u) \, K(T, u) \, \phi(u) \diff u &\approx \phi(\tau_{j-1}) \, \sqrt{V_{i, j} \, V_{N, j}},
+        \end{split}
+    \end{equation}
+    %
+    so that we can compute parts of the integrals exactly, which is less blind than the standard Euler method. 
+    Then we arrive at Algorithm~\ref{algo:euler-molchan-1}. 
+    The suboptimal part is the second line above which essentially takes $V_{i, j}$ as a strict Cauchy upper bound, and that the path $\int^\tau_0 K(\tau, u) \diff W_u$ is only exact up to the marginals. 
+    It is possible to improve the approximation further, provided that we additionally know the predictive covariance
+    %
+    \begin{equation}
+        C_{i, j, k} \coloneqq \int^{\tau_j}_0 K(\tau_i, u) \, K(\tau_k, u) \diff u, \quad 0\leq j \leq i \leq k \leq N.
+    \end{equation}
+    %
+    This will help exactly integrate the driving fractional noise path and eliminate the Cauchy error bound when approximating $\int^{\tau_j}_{\tau_{j-1}} K(\tau_i, u) \, K(T, u) \, s(Z_u, v_u) \diff u$. 
+    The only error would then come from freezing the score, which is generally unavoidable in practice. 
+    But we leave this as an open problem, because there is going to tremendous calculus to derive $C_{i, j, k}$. 
+    
+    
+    \begin{algorithm2e}[h]
+        \SetAlgoLined
+        \DontPrintSemicolon
+        \KwInputs{(Pre-trained) score $s$, time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
+        \KwOutputs{The fractional reversal approximate sample path $Y_{0}, Y_{\tau_1}, \ldots, Y_{T}$}
+        Pre-compute triangular matrix $\lbrace V_{i, j}\colon i=1,2,\ldots,N, j=1,2,\ldots, i \rbrace $\;
+        $Z_0 \gets Y_0 \sim \mathsf{N}(0, T^{2 \, H})$ \;
+        \For{$k=1, 2, \ldots, N$}{%
+            $\epsilon_k \sim \mathsf{N}(0, 1)$\;
+            $Z_{\tau_k} \gets Z_{\tau_{k-1}} + s(Z_{\tau_{k-1}}, v_{\tau_{k-1}}) \, V_{N, k} - \sqrt{V_{N, k}}\,\epsilon_k$\;
+            $Y_{\tau_k} \gets Y_0 + \sum_{j=1}^k s(Z_{\tau_{j-1}}, v_{\tau_{j-1}}) \, \sqrt{V_{k, j} \, V_{N, j}} -\sqrt{V_{k, j}} \, \epsilon_j$
+        }
+        \caption{Euler--Molchan (level 1) for the fractional reversal}
+        \label{algo:euler-molchan-1}
+    \end{algorithm2e}
+    
+    The whole simulation would require evaluating the score on the time grids only once, no more than a standard diffusion model. 
+    But it will incur a memory cost of $O(N)$ over the variable $Z$, but this is inevitable for a fractional process anyway, because memory is what we wanted.
+    
+    \begin{algorithm2e}[h]
+        \SetAlgoLined
+        \DontPrintSemicolon
+        \KwInputs{(Pre-trained) score $s$, time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
+        \KwOutputs{The fractional reversal approximate sample path $Y_{0}, Y_{\tau_1}, \ldots, Y_{T}$}
+        $Z_0 \gets Y_0 \sim \mathsf{N}(0, T^{2 \, H})$ \;
+        \For{$k=1, 2, \ldots, N$}{%
+            $\Delta W_k \sim \mathsf{N}(0, \tau_k - \tau_{k-1})$\;
+            $\calK_k \gets K(T, \tau_{k-1}) \, s(Z_{\tau_{k-1}}, v_{\tau_{k-1}})$\;
+            $Z_{\tau_k} \gets Z_{\tau_{k-1}} + K(T, \tau_{k-1}) \, \calK_k \, \Delta_k - K(T, \tau_{k-1}) \, \Delta W_k$\;
+            $Y_{\tau_k} \gets Y_0 + \sum_{j=1}^k K(\tau_k, \tau_j) \, [\calK_j - \Delta W_j]$
+        }
+        \caption{Euler--Maruyama for the fractional reversal (do not use)}
+    \end{algorithm2e}
+    
+    Perhaps some DDPM style exponential integrator?
+    
+    \section{Negative or positive results}
+    
+    To make the model useful, the generative time must be a physical time and that the path regularity control is motivated. perhaps can ask Christian or Jens Lagergren.
+    
+    \section{Extensions}
+    
+    \subsection{OU noising with $d>1$}
+    Recall Equation~\eqref{equ:fwd}, previously we have constructed the noising process as $X_t \coloneqq X_0 + B_t$ for $t\in[0, T]$. 
+    In generative diffusion models, it is more common to have a noising process specified by coordinate-wise Ornstein--Uhlenbeck processes, and in the fractional setting it translates as 
+    %
+    \begin{equation}
+        \diff X_t = \alpha_t \, X_t \diff t + b_t \diff B_t,
+    \end{equation}
+    %
+    where the solution reads
+    %
+    \begin{equation}
+        \begin{split}
+            X_t &= \Phi_t \, X_0 + \Phi_t \, H_t, \\
+            \Phi_t &\coloneqq \exp\biggl(\int^t_0 \alpha_s \diff s \biggr), \quad H_t \coloneqq \int^t_0 \Phi_s^{-1} \, b_s \diff B_s,
+        \end{split}
+    \end{equation}
+    %
+    with semigroup $\Phi$. 
+    This is the forward noising to replace Equation~\eqref{equ:fwd}, but here driven by $H_t$ instead of $B_t$. 
+    So, similarly, define the reverse increment process 
+    %
+    \begin{equation}
+        \overline{H}_\tau \coloneqq H_T - H_{T -\tau},
+    \end{equation}
+    %
+    and $Y_\tau \coloneqq X_{T-\tau} = \Phi_{T- \tau} \, \widetilde{X}_{T-\tau} \coloneqq \Phi_{T-\tau} \, \widetilde{Y}_\tau$, with $\widetilde{X}_t \coloneqq X_0 + H_t$ as the scaled noising process which we apply our previous procedures exactly. 
+    Then we get
+    %
+    \begin{equation}
+        \widetilde{Y}_\tau = \widetilde{Y}_0 - \overline{H}_\tau.
+    \end{equation}
+    %
+    We next want to show an integral form of $\overline{H}_\tau$ driven by a standard Brownian motion then voila:
+    %
+    \begin{equation}
+        \begin{split}
+            \overline{H}_\tau = \int^T_{T-\tau} \Phi_s^{-1} \, b_s \diff B_s &\overset{s=T-u}{=} \int^0_\tau \Phi_{T-u}^{-1} \, b_{T-u} \diff B_{T-u} \\
+            &= \int^\tau_0 \Phi_{T-u}^{-1} \, b_{T-u} \diff (B_T - B_{T-u} - B_T) \\
+            &= \int^\tau_0 \Phi_{T-u}^{-1} \, b_{T-u} \diff \overline{B}_u \\
+            &= \int^\tau_0 \Phi_{T-u}^{-1} \, b_{T-u} \diff \int^u_0 K(u, s) \diff \overline{W}_s \\
+            &= \int^\tau_0 f(T-\tau)\,K(\tau, s) \diff \overline{W}_s + \int^\tau_0 f'(T-u) \int^u_0 K(u, s) \diff \overline{W}_s \diff u \\
+            &= \int^\tau_0 f(T-\tau)\,K(\tau, s) \diff \overline{W}_s + \int^\tau_0 f'(T-u) \int^\tau_0 K(u, s) \,\indicator_{[0, u]}(s) \diff \overline{W}_s \diff u \\
+            &= \int^\tau_0 f(T-\tau)\,K(\tau, s) \diff \overline{W}_s + \int^\tau_0 \int^\tau_0 f'(T-u)  K(u, s) \,\indicator_{[0, u]}(s) \diff u\diff \overline{W}_s \\
+            &= \int^\tau_0 f(T-\tau)\,K(\tau, s) \diff \overline{W}_s + \int^\tau_0 \int^\tau_s f'(T-u)  K(u, s) \diff u\diff \overline{W}_s \\
+            &= \int^\tau_0 \varphi(\tau, s) \diff \overline{W}_s
+            \label{equ:H-bar}
+        \end{split}
+    \end{equation}
+    %
+    where $f(T-\tau) \coloneqq \Phi_{T-\tau}^{-1}\,b_{T-\tau}$, $\varphi(\tau, s) \coloneqq f(T-\tau)\,K(\tau, s) + \int^\tau_s f'(T-u) \, K(u, s) \diff u$. 
+    Need to double check especially the integration by parts (todo). 
+    
+    What follows then is immediate. 
+    Just redo Theorem~\ref{thm:rev} while using $\overline{H}$ as the driving process to derive for that of $\widetilde{Y}$, and then scale back with $\Phi_{T-\tau}.$
+    
+    The extension to $d > 1$ is trivially coordinate-wise for coordinate-wise noising processes, because the construction of the reversal relies on Gaussian regression and Tweedie's formula which extend to that. 
+    
+    \subsection{Conditional fractional generative model and Doob's $h$-transform}
+    In the context of generative modelling, we often need to alter the path measure so as to satisfy some path constrains, such as to make the terminal distribution to hit a conditional version, or solving a filtering problem. 
+    
+    For the simplest case, but also the most used case, is to sample from the a posterior $\Pi$ defined by
+    %
+    \begin{equation}
+        \radonnikodym{\Pi}{\pi}(X_0) = r(X_0) \, / \, \ell_r,
+    \end{equation}
+    %
+    where $r$ is a given likelihood.
+    To construct a fractional reversal for $\Pi$, we re-define the noising process as 
+    %
+    \begin{equation}
+        X_t \coloneqq X_0 + B_t, \quad X_0 \sim \Pi, \quad t\in[0, T],
+    \end{equation}
+    %
+    and similar for the reversal $Y_\tau \coloneqq X_{T-\tau}$, and similar for all the other related objects. 
+    Denote by $\bbP$ the measure of the path $(X_0, B)$ when $X_0 \sim \pi$, and $\bbQ$ be that when $X_0 \sim \Pi$. 
+    Clearly
+    %
+    \begin{equation}
+        \radonnikodym{\bbQ}{\bbP}(X)=\frac{r(X_0)}{\ell_r}.
+    \end{equation}
+    %
+    The crucial observation is that the only information about the initial distribution entering the reversal is Tweedie's formula, e.g., in Equation~\eqref{equ:reg-tweedie}.
+    Therefore, the reversal for conditional data distribution is a verbatim copy of the unconditional one in Theorem~\ref{thm:rev} just by replacing its score with its conditional version. 
+    More specifically, denote the $h$-function $h_\tau(z) \coloneqq \expec{r(X_0) \cond Z_\tau = z}$, so $\expec_{\bbP}{r(X_0) \cond \calG_\tau} = h_\tau(Z_\tau)$.
+    The reversal is thus
+    %
+    \begin{equation}
+        \begin{split}
+            Y_\tau &= Y_0 - \int^\tau_0 K(\tau, s) \diff W_s^\Pi + \int^\tau_0 K(\tau, u) \, K(T, u) \,[ s(Z_u, v_u) + \grad\log h_\tau(Z_\tau)] \diff u, \\
+            Z_\tau &= Y_0 - \int^\tau_0 K(T, s) \diff W_s^\Pi + \int^\tau_0 K(T, u)^2\, [s(Z_u, v_u) + \grad\log h_\tau(Z_\tau)] \diff u, \\
+            Z_0 &= Y_0= X_T, \quad Z_T=Y_T=X_0. 
+        \end{split}
+    \end{equation}
+    %
+    where $W_\tau^\Pi \coloneqq \vscriptalign{\overline{W}}_\tau + \int^\tau_0 [s(Z_u, v_u) + \grad\log h_u(Z_u)] \, K(T, u) \diff u$ is a $(\bbQ, \calG)$-Brownian motion, and recall that $\vscriptalign{\overline{W}}_\tau$ is a $(\bbP, \calF)$-Brownian motion and $W_\tau$ is $(\bbP, \calG)$-Brownian motion.
+    
+    Proof: Under $\bbQ$, $(X_0, B)$ has law $\Pi \otimes \bbP_B$. The proof is trivially applying Theorem 1 with $\pi$ replaced by $\Pi$ and the posterior Tweedie's formula. 
+    
+    More generally, we have the following result
+    %
+    \begin{corollary}
+        Let $H$ be a non-negative $(\bbP, \calG)$-martingale on $[0, T_-]$ with $T_- < T$, $\expec{H_0} = 1$, $\diff H_\tau = -H_\tau \, \theta_\tau \diff W_\tau$, and $\int_0^{T_-} \theta_s^2 \diff s < \infty$ $\bbP$-a.s. for any adapted process $\theta$. 
+        Define a transformed measure by $\radonnikodym{\bbQ}{\bbP}|_{\calG_{T_-}} = H_{T_-}$, then $\bbQ$-a.s. 
+        %
+        \begin{equation}
+            \begin{split}
+                Z_\tau &= Z_0 - \int^\tau_0 K(T, s) \diff W_s^\bbQ + \int^\tau_0 K(T, u)\, [K(T, u) \, s(Z_u, v_u) + \theta_u] \diff u, \\
+                Y_\tau &= Y_0 - \int^\tau_0 K(\tau, s) \diff W_s^\bbQ + \int^\tau_0 K(\tau, u) \,[ K(T, u)\,s(Z_u, v_u) + \theta_u] \diff u,
+            \end{split}
+        \end{equation}
+        %
+        where $W^\bbQ = W + \int \theta_s \diff s$ is a $(\bbQ, \calG)$-Brownian motion. 
+    \end{corollary}
+    %
+    \begin{proof}
+        Apply Girsanov on $H$ gives $W^\bbQ$. 
+        Then substitute everything back to Theorem~\ref{thm:rev}.
+    \end{proof}
+    %
+    The corollary above covers the special case when $H_\tau = h_\tau(Z_\tau) \, / \, \ell_r$.
+    
+    \subsubsection{Feynman--Kac tilting}
+    (this may be more interesting to SIAM)
+    More generally, we can also condition on the path with a potential functional. 
+    Define 
+    %
+    \begin{equation}
+        E_\tau \coloneqq \exp\biggl(-\int^\tau_0 V_s(Z_s) \diff s\biggr)
+    \end{equation}
+    %
+    and let $\calA$ be the infinitesimal generator of $Z$. 
+    %
+    \begin{proposition}
+        Let $\phi \colon [0, T_-]\times \R \to \R_{>0}$. 
+        Suppose that 
+        %
+        \begin{equation}
+            U_\tau \coloneqq E_\tau \, \phi_\tau(Z_\tau) = \exp\biggl(-\int^\tau_0 V_s(Z_s) \diff s\biggr) \, \phi_\tau(Z_\tau)
+        \end{equation}
+        %
+        is a $(\bbP, \calG)$-martingale. 
+        Define a transformed measure $\radonnikodym{\bbQ}{\bbP}|_{\calG_{T_-}} = U_{T_-} \,/\expec{\phi_0(Z_0)}$, then for all $\tau \leq T_-$, the process
+        %
+        \begin{equation}
+            W^\phi_\tau \coloneqq W_\tau + \int^\tau_0 K(T, u) \, \grad\log \phi_u(Z_u) \diff u
+        \end{equation}
+        %
+        is a $(\bbQ, \calG)$-Brownian motion, and $\partial_\tau \phi_\tau + \calA_\phi = V \, \phi$.
+    \end{proposition}
+    %
+    \begin{proof}
+        This follows from the standard Feynman--Kac formula.
+    \end{proof}
+    
+    The result above tilts the process via a potential defined on the path of $Z$. 
+    In the factional setting, we may actually care about the path of $Y$. 
+    
+    \begin{theorem}
+        Define 
+        %
+        \begin{equation}
+            \radonnikodym{\bbQ}{\bbP} = \frac{\Lambda}{\expec{\Lambda}}, \quad \Lambda \coloneqq \exp\Bigl(-\int^{T_-}_0 V_s(Y_s) \diff s \Bigr) \, \phi(Y_{T_-}).
+        \end{equation}
+        %
+        Then $W^\bbQ_\tau \coloneqq \overline{W}_\tau + \int^\tau_0 \Psi_s \diff s$ is a $(\bbQ, \calG)$-Brownian motion and 
+        %
+        \begin{equation}
+            \begin{split}
+                Y_\tau &= Y_0 - \int^\tau_0 K(\tau, s) \diff W^\bbQ_s + \int^\tau_0 K(\tau, s) \, \Psi_s \diff s, \\
+                Z_\tau &= Z_0 - \int^\tau_0 K(T, s) \diff W^\bbQ_s + \int^\tau_0 K(T, s) \, \Psi_s \diff s, \\
+                \Psi_\tau &\coloneqq \expecbigg_\bbQ{K(T, \tau) \, s(Z_{T_-}, v_{T_-}) + K(T_-, \tau) \grad\log \phi(Y_{T_-}) - \int^{T_-}_\tau K(u, \tau) \, V_u'(Y_u) \diff u \condBig \calG_\tau}
+            \end{split}
+        \end{equation}
+        %
+        for all $\tau \in[0, T_-]$, $\bbQ$-a.s.
+        %
+    \end{theorem}
+    %
+    \begin{proof}
+        Recall $W^\bbQ_\tau \coloneqq \overline{W}_\tau + \int^\tau_0 \Psi_s \diff s$. 
+        The whole point is to show that $W^\bbQ$ is a $(\bbQ, \calG)$-Brownian motion and then whatever follows is just the substitution which we did in previous proofs. 
+        Let's try to show $\expec_\bbQ{(W^\bbQ_{\tau+\Delta} - W^\bbQ_\tau) \, D}$ = 0 for all bounded and $\calG_\tau$-measurable $D$ (e.g., $\indicator$). 
+        Suppose that $0\leq \tau < \tau+\Delta \leq T_- < T$.
+        
+        Orthogonalise-split the Gaussian
+        %
+        \begin{equation}
+            \xi \coloneqq \overline{W}_{\tau + \Delta} - \overline{W}_\tau - \cov{\overline{W}_{\tau + \Delta} - \overline{W}_\tau, \overline{B}_T} \cov{R_{T_-}}^{-1} \,R_{T_-},
+        \end{equation}
+        %
+        and denote $C_\tau \coloneqq \cov{\overline{W}_{\tau + \Delta} - \overline{W}_\tau, \overline{B}_T} = \int^{\tau+\Delta}_\tau K(T, s) \diff s$. 
+        then we have 
+        %
+        \begin{equation}
+            \expec_\bbP{(\overline{W}_{\tau + \Delta} - \overline{W}_\tau) \, \Lambda \, D} = \expec{\xi \, \Lambda \, D} + C_r\,v_{T_-}^{-1}\expec{R_{T_-} \, \Lambda \, D}.
+            \label{equ:stein-tweedie}
+        \end{equation}
+        %
+        For the first term above, now recall that $\Lambda$ is a functional of $Y_{[0, T_-]}$ and that $D$ is $\calG_\tau$-measurable. 
+        We can reparametrise $\Lambda$ and $D$ in a way they become non-linear functions in some Gaussian random variables jointly distributed with $\xi$, then apply Stein's lemma on $F(Y_{[0, T_-]})$.
+        For time partition $\calP_n\coloneqq \lbrace 0 < u_1 < \cdots < u_n = T_- \rbrace$, define 
+        %
+        \begin{equation}
+            \Lambda_n(y_1, y_2, \ldots, y_n) \coloneq \exp\Bigl(-\sum_{i=1}^n V_{u_i}(y_i) \, \delta\Bigr) \, \phi(y_n),
+        \end{equation}
+        %
+        where $\delta$ is the grid size. 
+        Recall that $Y_u = Y_0 - \overline{B}_u = X_0 + M_u + R_u - \overline{B}_u$, and that $D$ is $\calG_\tau$ measurable, so to apply on Stein's lemma on the $\expec{\xi \, \Lambda}$ part, we need to condition on $\calH \coloneqq \calG_\tau \vee \sigma(X_0) = \calF_\tau \vee \sigma(R_\tau) \vee \sigma(X_0)$ so that $\expec{\xi \, \Lambda \, D} = \expecbig{\expec{\xi \, \Lambda \cond \calH} \, D}$. 
+        By Stein's lemma on the inner one we have 
+        %
+        \begin{equation}
+            \begin{split}
+                \expecbig{\xi \, \Lambda_n(Y_{u_1}, Y_{u_2}, \ldots, Y_{u_n}) \cond \calH} &= \sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH} \expec{\grad_i \Lambda_n(...) \cond \calH}.
+            \end{split}
+        \end{equation}
+        %
+        To tackle the $\cov{\xi, Y_{u_i} \cond \calH}$ part, note that
+        %
+        \begin{equation}
+            \begin{split}
+                Y_u - \expec{Y_u \cond \calH} &= -\overline{B}_u + \expec{\overline{B}_u \cond \calH} = -\overline{B}_u + \expec{\overline{B}_u \cond \calF_\tau \vee \sigma(R_\tau)} \\
+                &= -\int^u_0 K(u, s) ... + \int_0^\tau K(u, s) ... + \expecBig{\int^u_\tau K(u, s) ... \cond R_\tau}
+            \end{split}
+        \end{equation}
+        %
+        is a Gaussian rv jointly with $\xi$. 
+        It is also independent of $R_\tau$ because $\covbig{Y_u - \expec{Y_u \cond \calH}, R_\tau} = 0$.
+        So,
+        %
+        \begin{equation}
+            \begin{split}
+                \cov{\xi, Y_{u} \cond \calH} &= \expecbig{\xi \, (Y_u - \expec{Y_u \cond \calH}) \cond \calH} = \expecbig{\xi \, (Y_u - \expec{Y_u \cond \calH})} \\
+                &=\expec{\xi \, Y_u} = \cov{\xi, Y_u} = \cov{\xi, Y_0 - \overline{B}_u} = -\cov{\xi, \overline{B}_u} \\
+                &= 
+                \begin{cases}
+                    0, & u \leq \tau, \\
+                    -\int^{\min(u, \tau+\Delta)}_\tau K(u, s) \diff s, & u > \tau.
+                \end{cases}
+            \end{split}
+        \end{equation}
+        %
+        Now by coming the gradient part
+        %
+        \begin{equation}
+            \grad_i \Lambda_n = 
+            \begin{cases}
+                -\Lambda_n \,\grad V_{u_i}(y_i) \, \delta, & i\neq n, \\
+                -\Lambda_n \,\grad V_{u_i}(y_i) \, \delta + \Lambda_n \grad\log\phi(y_n), &i=n.
+            \end{cases}
+        \end{equation}
+        %
+        we have the result
+        %
+        \begin{equation}
+            \begin{split}
+                \lim_{\abs{\calP}\to0}\expecbig{\expec{\xi \, \Lambda_n \cond \calH} \, D} &= \lim_{\abs{\calP}\to0}\expecBigg{\sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH} \expec{\grad_i \Lambda_n \, D\cond \calH}} \\
+                &=\lim_{\abs{\calP}\to0}\expecBigg{\expecbigg{\sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH} \, \grad_i\Lambda_n \, D \condBig \calH}} \\
+                &= \lim_{\abs{\calP}\to0}\expecbigg{\sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH} \, \grad_i\Lambda_n \, D} \\
+                &= \expecbigg{D\cov{\xi, Y_{T_-} \cond \calH} \, \Lambda\, \grad\log\phi(Y_{T_-}) - D\int_0^{T_-} \cov{\xi, Y_u \cond \calH} \, \Lambda \, \grad V_u(Y_u) \diff u} \\
+                &= \expecbigg{-D \int^{\tau+\Delta}_\tau K(T_-, s)\diff s \,\Lambda \, \grad\log\phi(Y_{T_-}) \\
+                    &\qquad+ D \int_\tau^{T_-} \int_\tau^{\min(u, \tau+\Delta)} K(u, s)\diff s \, \Lambda \,\grad V_u(Y_u) \diff u} \\
+            \end{split}
+        \end{equation}
+        %
+        A bit tricky with $\int_\tau^{T_-} \int_\tau^{\min(u, \tau+\Delta)}$ here, because we want to make the integral $\int_\tau^{\tau+\Delta}$ out,but use the same procedure as in~\eqref{equ:H-bar}:
+        %
+        \begin{equation*}
+            \begin{split}
+                \int_\tau^{T_-} \int_\tau^{\min(u, \tau+\Delta)}... &= \int_\tau^{\tau+\Delta} \int_\tau^u ... + \int_{\tau+\Delta}^{T_-} \int_\tau^{\tau+\Delta} ... \\
+                &= \int_\tau^{\tau+\Delta} \int_\tau^{\tau+\Delta} ... \indicator_u(s) + \int_\tau^{\tau+\Delta}\int_{\tau+\Delta}^{T_-} ... \\
+                &= \int_\tau^{\tau+\Delta} \int_s^{\tau+\Delta} ... + \int_\tau^{\tau+\Delta}\int_{\tau+\Delta}^{T_-} ...
+            \end{split}
+        \end{equation*}
+        %
+        So, finally
+        %
+        \begin{equation}
+            \expec{\xi \, \Lambda \, D} = \expecbigg{-D \int^{\tau+\Delta}_\tau \Lambda \, \grad\log\phi(Y_{T_-})\,K(T_-, s)\diff s + D \int_\tau^{\tau+\Delta}\int^{T_-}_s K(u, s) \, \Lambda \,\grad V_u(Y_u) \diff u \diff s}.
+        \end{equation}
+        %
+        Need to check the integratibility (todo).
+        Then for $\expec{R_{T_-} \, \Lambda \, D}$ we have just by Tweedie
+        %
+        \begin{equation*}
+            \expec{R_{T_-} \, \Lambda \, D} = \expecbig{\expec{R_{T_-} \cond \calG_{T_-}} \, \Lambda \, D} = \expec{-v_{T_-} \, s(Z_{T_-}, v_{T_-}) \, \Lambda \, D}.
+        \end{equation*}
+        %
+        Hence 
+        %
+        \begin{equation}
+            \begin{split}
+                \expec_\bbP{(\overline{W}_{\tau + \Delta} - \overline{W}_\tau) \, \Lambda \, D} &= \expec{\xi \, \Lambda \, D} - C_\tau\expec{s(Z_{T_-}, v_{T_-}) \, \Lambda \, D} \\
+                &= \expec{\Lambda \, D \, \overline{\Psi}_\tau},\\
+                \overline{\Psi}_\tau &\coloneqq\int_\tau^{\tau+\Delta} \Bigl[-\grad\log\phi(Y_{T_-}) \, K(T_-, r) + \int_r^{T_-} K(u, r) \, \grad V_u(Y_u)\diff u + K(T, r)\, s(Z_{T_-}, v_{T_-}) \Bigr]\diff r
+            \end{split}
+        \end{equation}
+        %
+        By change of measure, 
+        %
+        \begin{equation}
+            \expec_\bbQ{(\overline{W}_{\tau + \Delta} - \overline{W}_\tau) \, D} = \frac{\expec_\bbP{(\overline{W}_{\tau + \Delta} - \overline{W}_\tau) \, \Lambda \, D}}{\expec{\Lambda}} = \expec_\bbQ{D \, \overline{\Psi}_\tau}
+        \end{equation}
+        %
+        Then
+        %
+        \begin{equation}
+            \expec_\bbQ{(\overline{W}_{\tau + \Delta} - \overline{W}_\tau) \, D} = \expecbigg_\bbQ{D\int_\tau^{\tau+\Delta} -\Psi_r \diff r}.
+        \end{equation}
+        %
+        and 
+        %
+        \begin{equation}
+            \expecbig_\bbQ{(W^\bbQ_{\tau + \Delta} - W^\bbQ_\tau) \, D} = 0.
+        \end{equation}
+        %
+        so $\expecbig_\bbP{W^\bbQ_{\tau+\Delta} \cond \calG_\tau} = W^\bbQ_{\tau}$ which is a $(\bbQ, \calG_\tau)$ martingale. 
+        Check the finite variation of $\int^\tau_0 \Psi_s \diff s$ so $W^\bbQ_\tau$ has quadratic variation $\tau$, so $W^\bbQ_\tau$ is a $(\bbQ, \calG_\tau)$-Brownian motion. 
+        Substitute back, arrives at the result.
+    \end{proof}
+    %
+    The impact of the theorem above is that it gives the exact posterior under Feynman--Kac potential. 
+    In practice, of course, the drift cannot be computed in closed form, but any effective approximation to it can be used as a proposal in an SMC sampler.
+    
+    \subsection{Non-linear noising}
+    The good side of using Anderson--Haussmann type of reversal construction is that it naturally extends to any non-linear SDEs but it explicitly exploited the Markov property of diffusion processes which does not apply here.
+    However, the reversal construction here explicitly exploited the Gaussian noising properties coordinate-wise, hence it does not immediately extend to non-linear fSDEs.
+    To start, define the solution to an fSDE solving
+    %
+    \begin{equation}
+        X_t = X_0 + \int^t_0 a(X_s) \diff s + \int^t_0 b_s \diff B_s
+    \end{equation}
+    
+    This is the part that Nobis et al., can easily do while this not.
+    
+    But TBH: the use case of fractional generative model is already small, now adding non-linear noising process is becoming even more niche. 
+    
+    \section{Generalisation}
+    The method even generalises outside of the fractional driving noise, because as you can see from the proofs above that basically no fractional calculus was used. 
+    The only construction-level assumptions used is that $X_t = X_0 + B_t$ (or OU type), where $B$ is a noising process satisfying the following properties
+    %
+    \begin{itemize}
+        \item $\overline{B}$ has Gaussian stationary increments.
+        \item $\overline{B}_\tau = \int ?? \diff \overline{W}_s$ type of Volterra representation. 
+    \end{itemize}
+    %
+    There must be some other named processes satisfying these but I am not so familiar with them.
+    This could be a nice add to the story telling.
+    
+    \section{Schr\"{o}dinger bridge matching}
+    
+    \section{Limitations}
+    The derived exact time reversal of fractional noising is not a universally generic result. 
+    It is applicable only when the noising is of coordinate-wise Gaussian type $X_t = X_0 + B_t$. 
+    When the noising process is fully coupled $d$-dimensional non-linear fSDE $\diff X_t = ... \diff t + \diff B_t$, the whole techniques used here break, and it is actually not clear to me what is the form of the reversal that we should aim at. 
+    Nonetheless, the setting in this paper is of the most considered in most generative applications, e.g., coordinate-wise OU noising like, 99\% diffusion models are based on this. 
+    
+    The second limitation is the practical usability. 
+    In my honest opinion, fractional \emph{generative} diffusion is hardly useful in practice. 
+    If we only aim at sampling a data distribution, standard and fractional diffusion models have zero difference in continuos-time. 
+    The only possibility when they are different are the following scenarios: 
+    %
+    \begin{itemize}
+        \item In continuous-time, the standard and fractional diffusion models define two random variables that are equivalent in the data law. 
+        The difference is how the random variable is construed. 
+        In reality, data distribution are not supported in $\R^d$ but on some weird manifold (e.g., image data). 
+        Maybe the particular fractional setting can preserve some good properties of the underlying manifold, maybe...
+        \item Assume the above is false. Then, the only difference between the two models are in numerical integration in discrete time. 
+        Perhaps when applying with the same integrator, possibly something can happen to the fractional target, but not sure. 
+    \end{itemize}
+    %
+    But it is really hard to justify them, everything above is an educated guess. 
+    I think any performance gain empirically is just hard to justify. 
+    
+    \section{comparisons to Nobis}
+    Really the key problem solved here is the exact guarantee that Nobis did not give. 
+    Indeed Nobis showed that the Markov-approximated fBM can converge to the true fBM, but they did not say if the approximated \textbf{reversal} converges to something. 
+    I think it likely will converge to something (shouldn't be hard to prove), but the big problem is that you don't know what it converges to. 
+    
+    Computationally there is a small difference between Nobis' and the construction here. 
+    Since Nobis explicitly used the Markov approximation, its computational complexity is $O(\Box \,N)$, while for the true fractional model here the (algebraic) complexity is $O(N^2)$ due to the Volterra integral. 
+    This is inevitable becausue this is the cost of introducing path memory which cannot be avoided by first principle.     
+    However, the actual computational cost of the two construction will be basically the same, because evaluating $Z$ is the most expensive part (NFE), and $Y$ is trivially an algebraic operations (triangular sum) on $Z$. 
+    Furthermore, Nobis' may use an augmented score which can be more expensive than a conventional score which is uses here.
+    Training is also not needed here.
+    
+    \appendix
+    
+    \section{Properties of fBM}
+    Let $B$ be an $H$-fBM. 
+    Then
+    %
+    \begin{equation}
+        \varr{B_t} = t^{2 \, H}.
+    \end{equation}
+    %
+    For the predictive variance $v_\tau = T^{2 \, H} - V(T, \tau)$. 
+    It is very important to remark that this $v_\tau$ is not the marginal variance of the pre-trained diffusion. 
+    It is that of $Z_\tau$.
+    
+    \section{Fractional calculus}
+    \label{app:fractional-cal}
+    Recall the kernel $K$ in Equation~\eqref{equ:molchan-golosov}. 
+    By looking at its integral part, it can be rewritten by the regularised incomplete beta function for computation favour~\citep[][Thm. 4.1]{Nuzman2000}:
+    %
+    \begin{equation}
+        \begin{split}
+            K(t, s) = 
+            \begin{cases}
+                c_H^{1/2}\,\bigl(\frac{t \, (t-s)}{s}\bigr)^{H-\frac{1}{2}} + \frac{H}{c_H^{1/2}}\, s^{H-\frac{1}{2}} \, I_{1-s/t}(H+\frac{1}{2}, 1 - 2\,H), &H<\frac{1}{2}, \\
+                \frac{c_H^{1/2}}{2}\,\bigl(\frac{t \, (t-s)}{s}\bigr)^{H-\frac{1}{2}} + \frac{H}{c_H^{1/2}}\, s^{H-\frac{1}{2}} \, I_{1-s/t}(H-\frac{1}{2}, 2 - 2\,H), &H>\frac{1}{2},
+            \end{cases}
+        \end{split}
+    \end{equation}
+    %
+    where $I_x$ is the incomplete regularised beta function with $x=1-s\,/\,t$.
+    
+    \begin{proposition}
+        \label{prop:exact-variance}
+        For all $H\in(0, 1)$, $H\neq 1\,/\,2$, and $0\leq t \leq T$, we have 
+        %
+        \begin{equation}
+            \int^t_0 K(T, s)^2 \diff s = T^{2\, H} \,\bigl( \zeta^2\,\calI_1 + 2\,\zeta\,\eta \,\calI_2 + \eta^2 \, \calI_3 \bigr),
+        \end{equation}
+        %
+        where 
+        %
+        \begin{equation}
+            \begin{split}
+                \zeta &\coloneqq
+                \begin{cases}
+                    c_H^{1/2}, & H<1/2, \\
+                    \frac{1}{2}\,c_H^{1/2}, & H > 1/2
+                \end{cases}, \quad \eta \coloneqq H \, c_H^{-1/2}, \quad \chi \coloneqq 1-t/T, \\
+                a &\coloneqq 
+                \begin{cases}
+                    H+1/2, & H < 1/2, \\
+                    H-1/2, & H > 1/2,
+                \end{cases}\quad
+                b \coloneqq 
+                \begin{cases}
+                    1-2\,H, & H < 1/2, \\
+                    2-2\,H, & H > 1/2,
+                \end{cases} \\
+                \calI_1 &= B(2\,H, 2 - 2\,H)\,\bigl(1 - I_{\chi}(2\,H, 2-2\,H)\bigr), \\
+                \calI_2 &= \frac{1-\chi^{H+1/2}\,I_\chi(a, b)}{H+1/2} - \frac{B(H+\frac{1}{2}+a, b) \, \bigl(1 - I_\chi(H + \frac{1}{2}+a, b)\bigr)}{(H+1/2)\,B(a, b)}, \\
+                \calI_3 &= \frac{(1-\chi)^{2\,H}\,I_\chi(a, b)^2}{2\,H} + \calI_4, \\
+                \calI_4 &= 
+                \begin{cases}
+                    (H \, B(a, b))^{-1} \, \calI_2, & H<1/2, \\
+                    (H \, B(a, b))^{-1} \,(\calI_5 - \calI_2), & H>1/2,
+                \end{cases} \\
+                \calI_5 &= \frac{1 - \chi^{H-\frac{1}{2}}\,I_\chi(a, b)}{H-1/2} - \frac{B(2\,H-1, 2-2\,H)\,\bigl(1 - I_\chi(2\,H-1, 2-2\,H)\bigr)}{(H-\frac{1}{2})\,B(a, b)}
+            \end{split}
+        \end{equation}
+        %
+    \end{proposition}
+    %
+    \begin{proof}
+        Define change of variable $s=T \, (1-u)$ so that $\diff s = -T \diff u$. 
+        Taking the square and the change-of-variable in the integral, then 
+        %
+        \begin{equation}
+            \int^t_0 K(T, s)^2 \diff s = T^{2\, H} \,\bigl( \zeta^2\,\calI_1 + 2\,\zeta\,\eta \,\calI_2 + \eta^2 \, \calI_3 \bigr)
+        \end{equation}
+        %
+        with 
+        %
+        \begin{equation}
+            \begin{split}
+                \calI_1 &\coloneqq \int_{\chi}^1 u^{2\,H-1} \, (1-u)^{1-2\,H}\diff u, \\
+                \calI_2 &\coloneqq \int_{\chi}^1 u^{H-1/2} \, I_u(a, b) \diff u, \\
+                \calI_3 &\coloneqq \int_{\chi}^1 (1-u)^{2\,H-1}\,I_u(a,b)^2 \diff u.
+            \end{split}
+        \end{equation}
+        %
+        The next is to represent the three integrals above in close form in terms of beta functions. 
+        By~\citet[][Ch. 8.17]{Olver2010handbook}, we use the two recurrence properties
+        %
+        \begin{equation}
+            \partial_x I_x(y, z) = \frac{x^{y-1} \,(1-x)^{z-1}}{B(y, z)}, \quad \int_x^1 u^{y-1}\,(1-u)^{z-1} \diff u = B(y, z)\,\bigl( 1 - I_x(y, z) \bigr).
+        \end{equation}
+        %
+        Hence, immediately, 
+        %
+        \begin{equation*}
+            \calI_1 = B(2\,H, 2 - 2\,H)\,\bigl(1 - I_{\chi}(2\,H, 2-2\,H)\bigr). 
+        \end{equation*}
+        %
+        For $\calI_2$ apply integration by parts
+        %
+        \begin{equation*}
+            \begin{split}
+                \calI_2 &= \int_{\chi}^1 I_u(a, b) \diff \frac{u^{H+\frac{1}{2}}}{H+\frac{1}{2}} \\
+                &= (H+1/2)^{-1}\,\Bigl(1-I_{\chi}(a, b)\,\chi^{H+\frac{1}{2}}\Bigr) - \int_{\chi}^1 \frac{u^{H+\frac{1}{2}+a-1}\,(1-u)^{b-1}}{(H+1/2) \,B(a, b)}\diff u \\
+                &= (H+1/2)^{-1} \, \Bigl[1-I_{\chi}(a, b)\,\chi^{H+\frac{1}{2}} - \frac{B(H+\frac{1}{2}+a, b)(1-I_\chi(H+\frac{1}{2}+a, b))}{B(a, b)}\Bigr].
+            \end{split}
+        \end{equation*}
+        %
+        For $\calI_3$, apply similar the integration by parts
+        %
+        \begin{equation}
+            \begin{split}
+                \calI_3 &= \int_\chi^1 I_u(a, b)^2 \diff \Bigl[-\frac{(1-u)^{2\,H}}{2\,H}\Bigr] \\
+                &= I_\chi(a, b)^2\frac{(1-\chi)^{2\,H}}{2\,H} + \int_\chi^1 \frac{u^{a-1} \, (1-u)^{2\,H+b-1}}{H\,B(a,b)}\,I_u(a, b) \diff u
+            \end{split}
+        \end{equation}
+        %
+        Noting that the two exponents above $a-1 = H-1/2$ and $2\,H+b-1=0$ when $H<1/2$, and respectively $H-3/2$ and $1$ when $H>1/2$. 
+        Applying again the same integration by parts a few more times as for $\calI_2$ arrive at the final results. 
+    \end{proof}
+    %
+    Deriving for the predictive covariance $C$ is possible, but too much fuss...
+    
+    \section{Score bound}
+    Define $Z = X_0 + \sigma\,\xi$ for $\xi\sim\mathsf{N}(0, I_d)$, and $s(\cdot)$ the score of $Z$, then
+    %
+    \begin{equation}
+        \expecbig{\norm{s(Z)}_2} \leq \frac{\sqrt{d}}{\sigma}.
+    \end{equation}
+    %
+    
+    On one hand, the proof technique is too simple to publish in SIAM, while on the other hand, the application is too null to publish in an ML conference.
+    
+    \section{Isserli--Stein's lemma}
+    \begin{lemma}
+        \label{lemma:stein}
+        Let $\xi, Y_1, Y_2, \ldots, Y_n \in\R^d$ be jointly Gaussian distributed and $\expec{\xi} = 0$. 
+        Then for any continuously differentiable function $F\colon\R^{n\times d}\to\R$ we have 
+        %
+        \begin{equation}
+            \expec{\xi \, F(Y_1, Y_2, \ldots, Y_n)} = \sum_{i=1}^n \cov{\xi, Y_i} \expec{\grad_i F(Y_1, Y_2, \ldots, Y_n)}
+        \end{equation}
+        %
+    \end{lemma}
+    See \citet[][Lemma 7.2.4]{Vershynin2026}
+    
+    \section{Note on type II fBM}
+    
+
+    \bibliography{refs}
+    \bibliographystyle{plainnat}
+
+\end{document}
