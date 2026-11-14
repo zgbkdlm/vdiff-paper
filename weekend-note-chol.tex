@@ -1,0 +1,148 @@
+\documentclass[]{article}
+
+% Encodings
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+% Layout
+\usepackage{microtype}
+
+% Maths
+\usepackage{amsmath, amssymb, bm, mathtools}
+
+% Bibs
+\usepackage[round, authoryear]{natbib}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{multirow}
+
+% Misc
+\usepackage{hyperref}
+\hypersetup{colorlinks=false, hidelinks}
+
+% User commands
+\input{zmacro}
+
+%opening
+\title{Example template}
+\author{Zheng Zhao}
+
+\begin{document}
+
+\maketitle
+
+Define 
+%
+\begin{equation*}
+	Y_\tau = \int^\tau_0 K(\tau, s) \diff W_s, \quad Z_\tau = \int^\tau_0 K(T, s) \diff W_s,
+\end{equation*}
+%
+where $W$ is a standard Brownian motion. 
+Define time partition $0=\tau_0 < \tau_1 < \cdots < \tau_N = T$. 
+Assume that 
+%
+\begin{equation*}
+	V_{i, j} = \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, s)^2 \diff s, \quad C_{i, k, j} = \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, s) \, K(\tau_k, s) \diff s, \quad j\leq i, \quad j\leq k.
+\end{equation*}
+%
+are computable, i.e., I know how to compute them, e.g., quadrature, but you don't need to care the details. 
+Importantly, $V_{i, j} = C_{i, k, j}$ for $i=k$. 
+
+The goal is to simulate $\lbrace (Y_{\tau_i}, Z_{\tau_i}) \rbrace_{i=0}^N$. 
+Since $Y$ and $Z$ are coupled, I am thinking about this to compute:
+
+Write 
+%
+\begin{equation*}
+	\begin{split}
+		Y_{\tau_i} &= \int_0^{\tau_i} K(\tau_i, s) \diff W_s = \sum_{j=1}^i \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, s) \diff W_s \coloneqq \sum_{j=1}^i A_{i, j}, \\
+		Z_{\tau_i} &= \sum_{j=1}^i \int^{\tau_j}_{\tau_{j-1}} K(T, s) \diff W_s \coloneqq \sum_{j=1}^i B_j = \sum_{j=1}^i A_{N, j}.
+	\end{split}
+\end{equation*}
+%
+Then essentially we have 
+%
+\begin{equation*}
+	\begin{split}
+		Y_{\tau_1} &= A_{1,1}, \\
+		Y_{\tau_2} &= A_{2,1} + A_{2, 2}, \\
+		Y_{\tau_3} &= A_{3,1} + A_{3, 2} + A_{3, 3}, \\
+		&\vdots
+	\end{split}
+\end{equation*}
+%
+where all columns are independent, and all rows are correlated, e.g., $\{A_{1,1}, A_{2,1}, A_{3,1}, \ldots\}$ are correlated. 
+Moreover, their covariance is
+%
+\begin{equation*}
+	\cov{A_{i, j}, A_{k, j}} = C_{i, k, j}.
+\end{equation*}
+%
+so I can compute covariance matrices
+%
+\begin{equation*}
+	M_j = 
+	\begin{bmatrix}
+		C_{j, j, j} & C_{j, j+1, j} & \cdots & C_{j, N, j} \\
+		C_{j+1, j, j} & C_{j+1, j+1, j} & \cdots & C_{j+1, N, j} \\
+		\vdots & &\ddots &\vdots \\
+		C_{N, j, j} & C_{N, j+1, j} & \cdots & C_{N, N, j}
+	\end{bmatrix}
+\end{equation*}
+%
+for $j=1,2,\ldots, N$. 
+
+Finally, to sample $\lbrace (Y_{\tau_i}, Z_{\tau_i}) \rbrace_{i=0}^N$, I just:
+\begin{enumerate}
+	\item Simulate i.i.d $\lbrace \epsilon_{i,j} \rbrace_{i,j=1}^N \sim \mathrm{N}(0, 1)$. 
+	\item For $j=1,2,\ldots, N$, pre-compute $M_1, M_2, \ldots, M_N$, and their Cholesky $L_1, L_2, \ldots, L_N$. 
+	Compute vectors $A_{j:N, j} = L_j \, \epsilon_{j:N, j}$ and store in a triangular matrix.
+	\item $Z_{\tau_i} = \sum_{j=1}^i A_{N, j}$.
+	\item $Y_{\tau_i} = \sum_{j=1}^i A_{i, j}$.
+\end{enumerate}
+
+But this is very expensive, as I need to do multiple Cholesky.
+
+\section{Easier approach}
+
+$Y$ and $Z$ are merely jointly Gaussian vector. 
+So, just draw 
+%
+\begin{equation*}
+	(B_1, B_2, \ldots, B_N, Y_{\tau_1}, Y_{\tau_2},\ldots, Y_{\tau_{N-1}}),
+\end{equation*}
+%
+where $Y_{\tau_N}$ is excluded because it is completely determined by $Y_{\tau_N} = Z_{\tau_N} = \sum_{j=1}^N B_j$, giving singularity in the covariance matrix.
+Then just compute the covariance matrix of the vector
+%
+\begin{equation*}
+	\begin{split}
+		\cov{B_i, B_j} &= 
+		\begin{cases}
+			C_{N, N, j} = V_{N, j}, & i=j, \\
+			0, & i\neq j,
+		\end{cases}\\
+		\cov{Y_{\tau_i}, B_j} &= 
+		\begin{cases}
+			C_{i, N, j}, & j\leq i, \\
+			0 & j > 1,
+		\end{cases}\\
+		\cov{Y_{\tau_i}, Y_{\tau_k}} &= \sum_{j=1}^{\min(i, k)} C_{i,k,j}
+	\end{split}
+\end{equation*}
+%
+The caveat is that if both $V$ and $C$ are numerically computed (e.g., quadrature), the positive definiteness of the covariance matrix cannot be guaranteed. 
+Maybe some tweaks to guarantee this?
+Need to find a quadrature rule that can be split, i.e., 
+%
+\begin{equation*}
+	C \approx \sum_{l=1}^Lw_l \, G(\chi_l)
+\end{equation*}
+%
+where $G$ takes a quadrature node ($s$) as input, and output a matrix. 
+For the time partition, we can pre-compute the nodes, but how do I guarantee that each $G$ output is psd, because apparently the nodes depends on $j$ which changes in the matrix. 
+Need to think a bit.
+Hmm, perhaps can assume uniform time grid, so the nodes are invariant for all $j$?
+\end{document}
