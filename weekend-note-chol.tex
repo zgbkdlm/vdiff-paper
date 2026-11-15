@@ -127,7 +127,7 @@ Then just compute the covariance matrix of the vector
 		\cov{Y_{\tau_i}, B_j} &= 
 		\begin{cases}
 			C_{i, N, j}, & j\leq i, \\
-			0 & j > 1,
+			0 & j > i,
 		\end{cases}\\
 		\cov{Y_{\tau_i}, Y_{\tau_k}} &= \sum_{j=1}^{\min(i, k)} C_{i,k,j} = \Gamma(i, k)
 	\end{split}
