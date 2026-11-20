@@ -886,21 +886,37 @@ Indeed, \citet{Decreusefond1999} show that a new fBM can be obtained by adding a
 The approach we follow is by specifically exploiting $Y$'s linearity $\overline{W} \mapsto Y_0 + \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ as in Theorem~\ref{thm:rev}, and the $\exp(-\int \cdots)$ structure (i.e., logsumexp at discrete time partition) of the derivative. 
 This will allow us to apply the celebrated Clark--Ocone formula~\citep[][Prop. 1.3.14]{Nualart2006} which identifies the drift of the change-of-measure on $\overline{W}$.
 The heart of the formula is integration-by-parts using Malliavin differentiation. 
-However, to avoid technical complications from Malliavin and infinite-dimensional calculus, we instead apply Stein's lemma which is the finite-dimensional analogue of the integration-by-parts formula used in Clark--Ocone. 
+However, to avoid technical complications from Malliavin and infinite-dimensional calculus, we instead apply Stein's lemma (Appendix~\ref{app:feynman-kac}) which is the finite-dimensional analogue of the integration-by-parts formula used in Clark--Ocone. 
 The formal result is as follows. 
 
 \begin{theorem}
     \label{thm:volterra-fk}
+    Assume that $\psi$ is continuously differentiable. 
     Define change-of-measure
     %
     \begin{equation}
         \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda_T}{\expec_\bbP{\Lambda_T}}, \quad \Lambda_T \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda_T}< \infty.
     \end{equation}
     %
-    Then $W^\Lambda_\tau \coloneqq $
+    Then $W^\Lambda_\tau \coloneqq \overline{W}_\tau + \int^\tau_0 \Psi_s \diff s$ is a $(\bbQ, \calG_\tau)$-Brownian motion with 
+    %
+    \begin{equation}
+        \Psi_\tau \coloneqq \expecbigg_\bbQ{K(T, \tau) \, \grad\log\rho_T(Z_T) + K(T, \tau)\, \grad\log \phi_T(Y_{T}) - \int^{T}_\tau K(u, \tau) \, \psi_u'(Y_u) \diff u \condBig \calG_\tau}.
+    \end{equation}
+    %
+    Consequently, 
+    %
+    \begin{equation}
+        \begin{split}
+            Y_\tau &= Y_0 - \int^\tau_0 K(\tau, s) \diff W^\Lambda_s + \int^\tau_0 K(\tau, s) \, \Psi_s \diff s, \\
+            Z_\tau &= Z_0 - \int^\tau_0 K(T, s) \diff W^\Lambda_s + \int^\tau_0 K(T, s) \, \Psi_s \diff s, 
+        \end{split}
+    \end{equation}
+    %
+    for all $\tau\in[0,T]$, $\bbQ$-a.s.
 \end{theorem}
 \begin{proof}
-    See Appendix. 
+    See Appendix~\ref{app:proof-volterra-fk}. 
 \end{proof}
 
 
@@ -1314,7 +1330,9 @@ In Figure~\ref{fig:volterra-vs-other-schedulers}, we have compared to four commo
 \end{itemize}
 The region $(T\,/\,N)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}$ is then computable as a function of $(T\,/\,N, H)$.
 
-\section{}
+\section{Feynman--Kac tilting}
+\label{app:feynman-kac}
+
 \begin{lemma}[Isserli--Stein]
     \label{lemma:stein}
     Let $\xi, Y_1, Y_2, \ldots, Y_n \in\R^d$ be jointly Gaussian distributed and $\expec{\xi} = 0$. 
@@ -1327,7 +1345,66 @@ The region $(T\,/\,N)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}$
 \end{lemma}
 The lemma above is a special case of the celebrated integration-by-part formula for Gaussian path, see, \citet[][Lemma 1.2.1]{Nualart2006} and~\citep[see][for the fractional setting specifically]{Decreusefond1999}.
 But to avoid infinite-dimensional analysis and Malliavin calculus, we intentionally used this discrete version. 
-This lemma is stated and proved in~\citet[][Lemma 7.2.4]{Vershynin2026}. 
+This lemma has also been stated and proved in~\citet[][Lemma 7.2.4]{Vershynin2026}. 
+
+\subsection{Proof of Theorem~\ref{thm:volterra-fk}}
+\label{app:proof-volterra-fk}
+Recall the theorem setup. 
+%
+\begin{equation*}
+    \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda_T}{\expec_\bbP{\Lambda_T}}, \quad \Lambda_T \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda_T}< \infty.
+\end{equation*}
+%
+\begin{equation*}
+    \begin{split}
+        \Psi_\tau &\coloneqq \expecbigg_\bbQ{K(T, \tau) \, \grad\log\rho_T(Z_T) + K(T, \tau)\, \grad\log \phi_T(Y_{T}) - \int^{T}_\tau K(u, \tau) \, \psi_u'(Y_u) \diff u \condBig \calG_\tau}. \\
+        W^\Lambda_\tau &\coloneqq \overline{W}_\tau + \int^\tau_0 \Psi_s \diff s. 
+    \end{split}
+\end{equation*}
+%
+The overall goal is to show that $W^\Lambda$ is a $(\bbQ, \calG)$-Brownian motion. 
+In principle this can be proved via Clark--Ocone formula, but we will use a finite-dimensional analogue instead for simplicity. 
+To show the desired result, we first aim at showing the martingale property
+%
+\begin{equation}
+    \expecbig_\bbQ{(W^\Lambda_{\tau+\Delta} - W^\Lambda_\tau)\,A}
+\end{equation}
+% 
+for all bounded and $\calG_\tau$-measurable random variable $A$ (e.g., $\indicator$), and times $0\leq \tau < \tau + \Delta \leq T$. 
+Define an orthogonalising Gaussian random variable
+%
+\begin{equation}
+    \begin{split}
+        \xi &\coloneqq \overline{W}_{\tau+\Delta} - \overline{W}_\tau - \covbig{\overline{W}_{\tau+\Delta} - \overline{W}_\tau, \overline{B}_T}\,\cov{R_T}^{-1}\,R_T \\
+        &= \overline{W}_{\tau+\Delta} - \overline{W}_\tau - \int_\tau^{\tau+\Delta}K(T,s)\diff s \,v_T^{-1}\,R_T.
+    \end{split}
+\end{equation}
+%
+so that $\xi$ is independent of $\overline{B}_T$ (cf. Equation~\eqref{equ:v}). 
+Recall $Y_0 = X_0 + \overline{B}_T$, so $\xi$ is independent of $\calG_\tau \vee \sigma(X_0)$ too. 
+Using $\xi$ gives
+%
+\begin{equation}
+    \expecbig_\bbP{(W^\Lambda_{\tau+\Delta} - W^\Lambda_\tau)\,\Lambda \, A} = \expec{\xi \, \Lambda \, A} + \int_\tau^{\tau+\Delta}K(T,s)\diff s \, v_T^{-1} \expec{R_T \, \Lambda \, A}.
+\end{equation}
+%
+For the first term above, now recall that $\Lambda$ is a functional $Y_{[0:T]} \mapsto F(Y_{[0:T]})$, and that $D$ is an arbitrary $\calG_\tau$-measurable. 
+We can reparametrise $\Lambda$ in a way that it becomes a non-linear functional in some Gaussian random variables jointly distributed with $\xi$, then apply Stein's lemma on $F$. 
+To do this with finite-dimensional calculus, choose time partition $\calP_n \coloneqq \lbrace 0 =u_0 < u_1 < \cdots < u_N=T\rbrace$ and define
+%
+\begin{equation}
+    \lambda_n(y_1, y_2, \ldots, y_n) \coloneqq \exp\Bigl(-\sum_{i=1}^n \psi_{u_i}(y_i)\,\delta_i\Bigr) \, \phi_{u_N}(y_n), \quad \delta_i = u_i - u_{i-1}. 
+\end{equation}
+%
+Recall again that $Y_u = Y_0 - \overline{B}_u = X_0 + M_u + R_u - \overline{B}_u$. 
+The reparametrisation that makes Stein's lemma applicable on  $\expec{\xi \, \Lambda}$ is conditioning on the filtration $\calH_\tau\coloneqq \calG_\tau \vee \sigma(X_0) = \calF_\tau \vee \sigma(R_\tau) \vee \sigma(X_0)$, so that $\expec{\xi \, \Lambda \, A} = \expecbig{\expec{\xi \, \Lambda \cond \calH_\tau} \, A}$, where $A$ is $\calH_\tau$-measurable because $\calG_\tau \subset \calH_\tau$. 
+By Stein's lemma~\ref{lemma:stein} we have
+%
+\begin{equation}
+    \expecbig{\xi \, \Lambda_n(Y_{u_1}, Y_{u_2}, \ldots, Y_{u_n}) \cond \calH_\tau} = 
+\end{equation}
+%
+
 
 \section{Declaration of AI usage}
 
