@@ -86,7 +86,7 @@
 \maketitle
 
 \begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
-In this paper we study the time reversal of generative diffusion models driven by any Gaussian Volterra noising processes, including fractional Brownian motion of arbitrary Hurst index. 
+We develop the time reversal theories of generative diffusion models driven by Gaussian Volterra noising processes, including fractional Brownian motion of arbitrary Hurst index. 
 In contrast to prior establishments, our time reversal theorem is exact and is in closed form. 
 We show that in continuous-time any (unconditional) Volterra diffusion model is completely characterised by a standard diffusion model, and sampling from the reversal adds up no more computation than a standard diffusion model. 
 Moreover, we show the conditional versions of the time reversal also in closed form, in the sense of Doob's transform and Feynman--Kac path potentials, enabling inference-time posterior sampling applications. 
@@ -236,7 +236,7 @@ Let us begin by the definition of fractional Brownian motion (fBM) which we will
 There are different constructions of fBM in literature, and depending on the choice of the Volterra kernel, properties of fBM may or may not be preserved. 
 The textbook construction is via Mandelbrot--van Ness kernel which integrates from infinite past time~\citep{Mandelbrot1968}, whereas Molchan--Golosov simplified the representation showing that integrating from $t=0$ as in Equation~\eqref{equ:fbm-volterra} is already sufficient to preserve the defining properties of fBM~\citep{Jost2008connection}.
 Another commonly used representation is via Holmgren--Riemann--Liouville kernel~\citep{Levy1953}, which has been exploited by~\citet{Nobis2024}. 
-This construction has an much simplified Volterra kernel than Equation~\eqref{equ:molchan-golosov}, but the resulting Volterra process does not define the same object as $B$, and importantly, it loses the stationary increment property $B_t - B_s \sim \mathrm{N}(0, \abs{t - s}^{2\, H})$.
+This construction has an much simplified Volterra kernel than Equation~\eqref{equ:molchan-golosov}, but the resulting Volterra process does not define the same object as $B$, and importantly, it loses the stationary increment property $B_t - B_s \sim \mathsf{N}(0, \abs{t - s}^{2\, H})$.
 In this paper, we strictly focus on the Molchan--Golosov construction, as stationary increment is a necessity for showing the exact time reversal. 
 
 The problem formulation then is as follows. 
@@ -252,7 +252,7 @@ where $X_0$ is independent of $B$.
 For simplicity, we for now only formulate the variance-exploding type of noising. 
 Section~\ref{sec:ou} will generalise the construction to Ornstein--Uhlenbeck (OU) type of noising $\diff \widetilde{X}_t = \alpha_t \, \widetilde{X}_t \diff t + \beta_t \diff B_t$ which can incorporate more flexibility of the noise scheduling. 
 
-Based on the noising model~\eqref{equ:fwd}, the marginal $X_t \sim \int \mathrm{N}(x_0, t^{2 \, H}) \diff \pi(x_0)$ and its distribution is denoted by $\pi_t$. 
+Based on the noising model~\eqref{equ:fwd}, the marginal $X_t \sim \int \mathsf{N}(x_0, t^{2 \, H}) \diff \pi(x_0)$ and its distribution is denoted by $\pi_t$. 
 Remark that the distribution $\pi_t$ is the same as that of a standard Brownian motion-driven model but at time $t^{2 \, H}$. 
 This already shows that, \emph{marginally}, the fractional model is a time transformation of a standard model, which we will detail and expand on the path-level relation in the main theorem. 
 
@@ -266,11 +266,11 @@ Define the reverse time variable $\tau$ and the reverse process
 where $\calG_\tau$ is called the \emph{generative} filtration which encodes all the information needed to drive the reversal $Y$ progressively in the generative time $\tau$. 
 The goal is to derive a representation of $Y$ satisfying the usual conditions meaningful for generative sampling, akin to the semimartingale decomposition of standard diffusion processes: The representation should be driven by a drifting process encoding the memory, and a reverse-time noising process under the filtration $\calG$, and simulating the reverse-time noise should not depend on knowing $X_0$. 
 
-\section{Main results}
+\section{Volterra diffusion model}
 \label{sec:main}
 We are now ready to show the desired representation of $Y$. 
 The central idea is by rethinking the Molchan--Golosov representation $B_t = \int^t_0 K(t, s) \diff W_s$. 
-This representation formula plainly tells that an fBM is a memorising process driving by a standard Brownian motion which is a Markov martingale. 
+This linear map representation plainly tells that an fBM is a memorising process driving by a standard Brownian motion which is a Markov martingale. 
 It is then natural to hypothesise in a more generalise way, that if $Y$ can be similarly represented by a Markov semimartingale. 
 That is, to find whether there exit a representation
 %
@@ -345,6 +345,7 @@ It remains to identify the drift term, and we arrive at the following intermedia
             \varr{\Omega} &=\int^T_\tau \phi(s)^2\diff s, \quad v_\tau\coloneqq \varr{R_\tau} = \int^T_\tau K(T, s)^2 \diff s, \\
             \expec{\Omega \cond R_\tau} &= \expec{\Omega} + \cov{\Omega, R_\tau}\cov{R_\tau}^{-1} (R_\tau-\expec{R_\tau}) \\
             &=\int^T_\tau \phi(s) \, K(T, s) \diff s \, v_\tau^{-1} \, R_\tau.
+            \label{equ:v}
         \end{split}
     \end{equation}
     %
@@ -478,7 +479,7 @@ In other words, the celebrated EDM language~\citep{Karras2022} also extends to a
 Recall that the EDM framework allows for equivalently transforming between diffusion models within the Brownian motion class (e.g., OU and variance-exploding) using two scaling: time and state. 
 The additional step extending the framework to the Volterra class, is to perform the memory integration as in Equation~\eqref{equ:y-z-integration}. 
 Importantly, the dependence on the marginal score is retained in the two settings, therefore, the extension to the Volterra setting does not introduce more cost than standard diffusion models in terms of (neural) score evaluations. 
-In the next section, we show how to generalise the reversal to the OU Volterra setting, using the EDM framework. 
+In the next section, we show how to generalise the reversal to the OU Volterra setting, also using the EDM language. 
 
 \begin{figure}[t!]
     \centering
@@ -492,7 +493,7 @@ In the next section, we show how to generalise the reversal to the OU Volterra s
     \caption{..}
 \end{figure}
 
-\subsection{Extension to Ornstein--Uhlenbeck--Volterra noising}
+\subsection{Extension to Ornstein--Uhlenbeck--Volterra diffusion model}
 \label{sec:ou}
 In Theorem~\ref{thm:rev} we have established the time reversal of linear Volterra noising of the form $X_t = X_0 + B_t$. 
 For practical generative problems, we often need to introduce a noise scheduling (e.g., linear and cosine) for best empirical performance depending on applications. 
@@ -527,7 +528,8 @@ The result is given in the following proposition.
     where $\widetilde{W}$ is a $\widetilde{\calG}$-Brownian motion, $\grad\log\widetilde{\rho}_\tau$ is the score of $\widetilde{Z}_\tau$, and 
     %
     \begin{equation}
-        \varphi(\tau, s) \coloneqq f(\tau)\,K(\tau, s) - \int^\tau_s K(u, s) \diff f(u), \quad f(\tau) \coloneqq \Phi_{T-\tau}^{-1}\,\beta_{T-\tau}.
+        \varphi(\tau, s) \coloneqq \Theta(\tau)\,K(\tau, s) - \int^\tau_s K(u, s) \diff \Theta(u), \quad \Theta(\tau) \coloneqq \Phi_{T-\tau}^{-1}\,\beta_{T-\tau}.
+        \label{equ:ou-volterra-kernel}
     \end{equation}
     %
 \end{proposition}
@@ -544,7 +546,9 @@ The result is given in the following proposition.
     See Appendix~\ref{app:ou} for details. 
 \end{proof}
 
-Similarly, the analogue of Corollary~\ref{corrollary:reuse-ve} for re-using standard OU diffusion model is given in the following result. 
+In the proposition above, the essential difference compared to Theorem~\ref{thm:rev} is by replacing the Volterra kernel $K$ with $\varphi$ which takes the time transformation into account, and by adding $\Phi$ for state scaling. 
+The kernel $\varphi$ needs to differentiate the noise schedule, same as in EDM transformations, but the differentiation can also takes on the $K$ side if $\partial K$ is easier to compute.
+Similarly, the analogue of Corollary~\ref{corrollary:reuse-ve} for reusing pre-trained standard OU diffusion models is given in the following statement. 
 
 \begin{corollary}
     \label{corrollary:reuse-ou}
@@ -571,27 +575,334 @@ Similarly, the analogue of Corollary~\ref{corrollary:reuse-ve} for re-using stan
 
 \subsection{Numerical scheme}
 \label{sec:integrators}
-\citet{Moritoki2027, Huang2023}
+In this section we establish numerical methods for Volterra diffusion models. 
+In particular, since the training of a Volterra diffusion model is the same as a standard diffusion model, we here focus on sampling of (trained) Volterra diffusion models. 
+To proceed, define a time partition $0 \eqcolon \tau_0 < \tau_1 < \tau_2 < \cdots < \tau_N\coloneqq T$, the goal is to numerically sample from the paths $\{(Y_{\tau_i}, Z_{\tau_i})\}_{i=0}^N$ at the times. 
+Recall Theorem~\ref{thm:rev} and write the equation at the time partition:
+%
+\begin{equation}
+    \begin{split}
+        Y_{\tau_i} &= Y_0 - \sum_{j=1}^i \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, u)\diff W_u + \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, u) \, K(T, u) \, \grad\log\rho_u(Z_u) \diff u, \\
+        Z_{\tau_i} &= Z_0 - \int_{0}^{\tau_i} K(T, u) \diff W_u + \int_{0}^{\tau_i} K(T, u)^2 \, \grad\log\rho_u(Z_u) \diff u,
+    \end{split}
+\end{equation}
+%
+where sampling $Z$ is the same as with sampling from an SDE, and sampling $Y$ requires integrations along the time or along $Z$ as per Equation~\eqref{equ:y-z-integration}. 
 
-\citet{Sabour2024}
+However, the commonly used Euler--Maruyama method does not efficiently apply here for a few reasons. 
+First and foremost, the Euler--Maruyama integrator requires point evaluations of the kernel $K$, whereas many Volterra kernels admit singularities (e.g., Molchan--Golosov kernel in Definition~\ref{def:fbm} is singular at $K(\cdot, 0)$ and diagonal).
+Although this can be numerically remedied, for instance, with midpoint evaluations instead of left-point (see~Algorithm~\ref{algo:euler-maruyama} for example), this does not come along well with the second problem. 
+It has been well know that the Euler--Maruyama integrator suffers from fractional noises especially at the rough regime~\citep{Moritoki2027, Huang2023, Butkovsky2021}. 
+Generally, the Euler--Maruyama integrator for additive Volterra noise converges equal or worse than for a standard SDE. 
+This motivates us to develop a more efficient numerical method specific for Volterra kernels $K$. 
 
-\subsubsection{Exact sampling via reciprocal bridge}
+A more efficient integrator can be developed based on the following observations.
+Although the kernel $K$ may admit singularities, the mapping $\phi\mapsto\int K(\cdot, u) \,\phi(u) \diff u$ and isometry $K\mapsto\int K(\cdot, u) \diff W_u$ are mostly are finite. 
+Moreover, for many Volterra kernels, the predictive variance
+%
+\begin{equation}
+    V(s, \tau) \coloneqq \int^\tau_0 K(s, u)^2 \diff u, \quad 0\leq \tau\leq s \leq T, \quad v_\tau = V(T, T) - V(T, \tau),
+\end{equation}
+%
+can be computed in closed form and numerically up to machine precision.
+See Appendix~\ref{app:molchan-variance-formula} for an important example. 
+Hence, for any test function $\phi$ we can introduce the approximation
+%
+\begin{equation*}
+    \begin{split}
+        V_{i,j} &\coloneqq V(\tau_i, \tau_j) - V(\tau_i, \tau_{j-1}), \\
+        \int_{\tau_{j-1}}^{\tau_j} K(T, u)^2 \, \phi(u) \diff u &\approx \phi(\tau_{j-1})\, V_{N, j}, \\
+        \int_{\tau_{j-1}}^{\tau_j} K(\tau_i, u) \, K(T, u) \, \phi(u) \diff u &\approx \phi(\tau_{j-1}) \, \sqrt{V_{i, j} \, V_{N, j}},
+    \end{split}
+\end{equation*}
+%
+where the last line above is arrived by the Cauchy--Schwartz bound which is strict. 
+In this way, we can integrate the driving noise for $Z$ exactly, and partially exactly for the drift $\int_{\tau_{j-1}}^{\tau_j} K(T, u)^2\,\grad\log\rho_u(Z_u)\diff u \approx V_{N, j} \, \grad\log\rho_{\tau_{j-1}}(Z_{\tau_{j-1}})$ which uses left-point approximation to the score. 
+The only error for simulating $Z$ would then be upper bounded by the integration of the non-linear score function, and this can be controlled with the number of score evaluations willing to take~\citep{Lu2022}. 
+The resulting numerical scheme, which we call Euler--Volterra, is presented in Algorithm~\ref{algo:euler-volterra-lv1}~\citep[cf.][]{Jourdain2025, Song2021scorebased}. 
+%Importantly, the update step of $Z$ can be rewritten in terms of $v$ in Equation~\eqref{equ:v} as 
+%%
+%\begin{equation*}
+%    Z_{\tau_k} \gets Z_{\tau_{k-1}} + s(Z_{\tau_{k-1}}, v_{\tau_{k-1}}) \, (v_{\tau_k} - v_{\tau_k}) - \sqrt{v_{\tau_k} - v_{\tau_k}}\,\epsilon_k,
+%\end{equation*}
+%%
+%showing that $\tau\mapsto v_\tau$ is indeed the time transform from a standard diffusion model to the Volterra one.
+
+\begin{algorithm2e}[t!]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, and time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
+    \KwOutputs{The generative approximate sample path $Y_{0}, Y_{\tau_1}, \ldots, Y_{T}$}
+    Pre-compute a triangular matrix $\lbrace V_{i, j}\colon i=1,2,\ldots,N, j=1,2,\ldots, i \rbrace $\;
+    $Z_0 \gets Y_0 \sim \int \mathsf{N}(x_0, T^{2 \, H}) \diff \pi(x_0)$ \;
+    \For{$k=1, 2, \ldots, N$}{%
+        $\epsilon_k \sim \mathsf{N}(0, 1)$\;
+        $Z_{\tau_k} \gets Z_{\tau_{k-1}} + s(Z_{\tau_{k-1}}, v_{\tau_{k-1}}) \, V_{N, k} - \sqrt{V_{N, k}}\,\epsilon_k$\;
+        $Y_{\tau_k} \gets Y_0 + \sum_{j=1}^k s(Z_{\tau_{j-1}}, v_{\tau_{j-1}}) \, \sqrt{V_{k, j} \, V_{N, j}} -\sqrt{V_{k, j}} \, \epsilon_j$
+    }
+    \caption{Euler--Volterra (level 1) for the fractional reversal in Theorem~\ref{thm:rev}}
+    \label{algo:euler-volterra-lv1}
+\end{algorithm2e}
+
+It is worth remarking that the approximation above does not simulate the driving noise of $Y$ exactly, and the drift approximation also introduces a Cauchy--Schwartz bound. 
+Thus it is suboptimal for simulating the \emph{path} of $Y$. 
+However, intriguingly, the numerically approximated terminal values $Z_{\tau_N} = Y_{\tau_N}$ happens to be equal, regardless of the path-level approximations to $Y$. 
+The almost-sure equivalence $Z_T = Y_T$ in Theorem~\ref{thm:rev} is preserved by the Euler--Volterra scheme which is effectively an optimal integrator if the Volterra path of $Y$ is not of interests, and up to one score evaluation can be afforded. 
+If an application does demand the path of $Y$, there are two strategies to proceed from Euler--Volterra. 
+
+One strategy, which we call Euler--Volterra (level 2), is to eliminate the introduced approximations by computing the predictive covariance 
+%
+\begin{equation*}
+    \int_{\tau_{j-1}}^{\tau_j} K(\tau_i, s) \, K(\tau_k, s) \diff s, \quad j\leq i, \quad j\leq k.
+\end{equation*}
+%
+This will enable exact integration of the Volterra driving noise of $Y$ and also the drift of $Y$ up to score approximations. 
+For details and the resulting algorithm, see Appendix~\ref{app:euler-volterra-lv2}. 
+However, the caveat is that for many Volterra kernels their predictive covariances are hardly available in closed form.
+Especially for the Molchan--Golosov kernel, we believe that a closed-form of the predictive covariance exists and can be similarly derived following Appendix~\ref{app:molchan-variance-formula}, but its formula would be too extensive to gain any numerical advantage than merely applying quadratures. 
+In practice, the covariance can be numerically approximated via suitable quadrature methods, such as Gauss--Jacobi and tanh-sinh quadratures for singular integrands~\citep{Davis2007}. 
+
+\subsubsection{Exact path sampling via reciprocal bridge}
 \label{sec:coupling-bridge}
-Another insightful implication from the theorem, is that $Z$ is the reciprocal Markov projection of $Y$~\citep{Shi2023}. 
-By construction, the path measure of 
+Another strategy to sample a path of $Y$ draws on the fact that $Z$ is the reciprocal Markov projection of $Y$~\citep{Shi2023}. 
+By Theorem~\ref{thm:rev}, $Z$ and $Y$ share exactly the same coupling between the initial $Y_0=Z_0$ and terminal $Y_T = Z_T$, which we denote $\Gamma$. 
+By disintegration~\citep{Leonard2014, Shi2023}, the $Y$ intermediate path measure is $\int \bbP^Y_{\cond 0, T}(y_0, y_T) \diff \Gamma(y_0, y_T)$, where $\bbP^Y_{\cond 0, T}$ stand for the path measure of the Volterra bridge. 
+Therefore, sampling a path from $Y$ can be simplified as follows. 
+First, draw $(Z_0, Z_T)$ from the reversal, and then sample the Gaussian bridge of the noising process $\lbrace X_t = x_0 + B_t\colon x_0 = Z_T, X_T = Z_0\rbrace$. 
+Sampling from a Gaussian bridge can be done exactly at arbitrary time partition with Gaussian regression formula, as long as the Volterra covariance is available, or if it can be progressively simulated~\citep{Gasbarra2007}. 
 
-\subsubsection{Benefit of the fractional path for generative sampling}
-ODE, probability flow. 
+Therefore, numerically sampling from the Volterra path $Y$ is at the same difficulty as sampling from a standard diffusion model path $Z$, and the approximation error is solely due to the coupling not to the Volterra path.
+However, this statement may not generalise outside of the Euler--Volterra integrator, as this integrator guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
+When another integrator is used, the coupling from $Z$ and $Y$ may not be the same.  
+It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge. 
 
-It offers a smooth version of SDE-based generative diffusion model without going to the ODE/flow matching regime.
+However, the approach does not always extend to the conditional setting. 
+When conditioning $Y$ on the entire path, the conditional coupling depends on the Volterra path, and it may not be simply obtained via couplings of standard diffusion models. 
+See Section~\ref{sec:feynman--kac} for exposition.
+
+\subsubsection{Analysis of Volterra diffusion model for generative sampling}
+\label{sec:numerical-benefit}
+Corollaries~\ref{corrollary:reuse-ve} and~\ref{corrollary:reuse-ou} show that the Volterra diffusion model defines a transformation from standard diffusion models, under a Volterra noise scheduling defined by the kernel $K$.
+It remains to justify whether such a noise scheduling is useful for generative sampling. 
+However, choosing a suitable noise scheduler for generative sampling is largely an engineering problem and is usually chosen by hand depending on applications. 
+Recently, there has been established theoretical results, for instance, \citet{Sabour2024} show an optimal scheduler but it is under Gaussian data, a specific integrator, and deterministic flow models. 
+Similarly, \citet[][Thm. 2.2]{Chen2023bound} and~\citet{Hurault2026} also show quantitative bounds to guide choosing a noise scheduler. 
+However, the technical conditions in these results do not generalise to the Volterra reversal and our specific Algorithm~\ref{algo:euler-volterra-lv1}. % need to triple check here, did't have much time to read in details.
+As such, in this section, we aim to explicitly identify cases where the Volterra scheduler is guaranteed to be better than commonly used scheduling under the integrator in Algorithm~\ref{algo:euler-volterra-lv1}. 
+
+\paragraph{Settings} In this section only, we consider a data distribution $\pi = \mathsf{N}(m, \gamma)$ similar to~\citet{Sabour2024, Pierret2025} in order to obtain analytical and conclusive results. 
+To compare various noise schedulers, we take on the EDM framework~\citep{Karras2022}, since different noise schedulers essentially define different time transformations.
+We can then unify different diffusion models under the same $Z$ in Algorithm~\ref{algo:euler-volterra-lv1} as 
+%
+\begin{equation}
+    \widehat{Z}_k^\eta = \widehat{Z}_{k-1}^\eta + (v_{k-1}^\eta - v_k^\eta) \, s(\widehat{Z}_{k-1}^\eta, v_{k-1}^\eta) - \sqrt{v_{k-1}^\eta - v_k^\eta} \, \epsilon_k, \quad \widehat{Z}_0^\eta \sim \mathsf{N}(m, \gamma + v_0^\eta),
+    \label{label:num-analysis-z}
+\end{equation}
+%
+where the score $s$ here is that of a standard variance-exploding model which simplifies to $s(x, t) = -(x - m) \, / \, (\gamma + t)$, and $\eta$ stands for any scheduler that defines  a time transformation $\tau\mapsto v^\eta_\tau \coloneqq \int^T_\tau \eta_{T-u}^2 \diff u$, also known as the reverse-time predictive variance. 
+Throughout, assume that $v_N^\eta < v_{N-1}^\eta < \cdots < v_0^\eta$. 
+With a slight abuse of notation, we use subscript $k$ for discrete time $\tau_k$ if the context is already clear, for example, $v_k = v_{\tau_k}$. 
+The goal is to compare the estimate $\widehat{Z}_N^\eta$ under different scheduler $\eta$ when evaluating the update~\eqref{label:num-analysis-z} at uniform time grid. 
+Denote the estimate by $\widehat{Z}^\eta_N \sim \mathsf{N}(m, \widehat{\gamma}^\eta_N)$. 
+We then show two results as follows. 
+
+\begin{proposition}
+    \label{prop:scheduler-compare}
+    Consider two standard VE diffusion models $\diff\mathring{X}^g_t = g_t \diff \mathring{W}_t$ and $\diff\mathring{X}_t^f = f_t \diff \mathring{W}_t$ at $t\in[0, T]$ with their schedulers defining $v^g_\tau=\int^T_\tau g_{T-u}^2\diff u$ and $v^f_\tau=\int^T_\tau f_{T-u}^2\diff u$, respectively. 
+    Define $\zeta_f\coloneqq \max_{1\leq k \leq N-1} v^f_{k-1} \, / \, v^f_k$ as its maximum ratio.
+    If the last step variances satisfy $v^f_{N-1} + \zeta_f \, \gamma \leq v_{N-1}^g$, then
+    %
+    \begin{equation*}
+        \gamma < \widehat{\gamma}_N^f < \widehat{\gamma}_N^g.
+    \end{equation*}
+    %
+    Moreover, if specifically choosing $f_t = K(T, T-t)$ and $g\geq 0$ is non-decreasing, then the above holds when 
+    %
+    \begin{equation}
+        \Bigl(\frac{T}{N}\Bigr)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}.
+        \label{equ:fractional-better-regime}
+    \end{equation}
+    %
+\end{proposition}
+\begin{proof}
+    For any scheduler $\eta$, since everything in the Euler step is linear Gaussian, we can derive the variance estimate $\widehat{\gamma}^\eta_N$ explicitly~\citep{Pierret2025}.
+    Once the propagation of the marginal variance is established, the work left are algebras and fractional calculus. 
+    See Appendix~\ref{app:proof-scheduler-compare} for details. 
+\end{proof}
+
+The first part of the result above compares any two noise schedulers for standard variance exploding models using the (integrated) Euler integrator~\citep[cf.][Eq. 47]{Song2021scorebased}. 
+For a Gaussian target, the error of a noise scheduler $f$ is upper bounded by the maximum slope $\zeta_f$, target variance $\gamma$, and the last step (in denoising time) noise level $v_{N-1}^f$, which is 
+%
+\begin{equation}
+    \widehat{\gamma}_N^f - \gamma \leq v^f_{N-1} + (\zeta_f - 1) \, \gamma.
+    \label{equ:integrator-error-bound}
+\end{equation}
+%
+Therefore, to reduce the error bound, an ideal scheduler should aim at small final noising level $v_{N-1}^f$ and a small bounded geometric progression $\lbrace v_{k-1}^f\,/\,v_{k}^f \rbrace$, under constraint $v_0^f \, / \, v_{N-1}^f \leq \zeta_f^{N-1}$.
+This is consistent with common practice for noising scheduler design. 
+%Since $v^f_\tau = \int^T_\tau f_u^2\diff u$, it means that the optimal scheduler $g_t$ for this particular target and integrator should be exponential in continuous time $t$. 
+%This aligns with 
+%On the other hand, the Molchan--Golosov kernel $K$ is not 
+
+The second part of Proposition~\ref{prop:scheduler-compare} makes a specific comparison between a standard diffusion model and the Volterra diffusion model with fractional kernel. 
+For any given arbitrary scheduler $g$, the condition defines a \emph{sufficient} admissible region on $(T, N, H)$ such that the Volterra diffusion model gives less error. 
+In general, the region can be non-empty especially for $H>1\,/\,2$ and small target variance $\gamma$. 
+At the extreme case $\gamma = 0$, the condition simplifies to $(T\,/\,N)^{2\,H} \leq v^g_{N-1}$, meaning that the Volterra diffusion model always excels $v^g$ that is polynomial in $T\,/\,N$ of exponent lower than $2\,H$.
+This implies that for Gaussian-like data with small variance, the Volterra diffusion model at the smooth regime $H>1\,/\,2$ can be provably useful. 
+See Figure~\ref{fig:volterra-vs-other-schedulers} for examples and in-depth illustration.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=.99\linewidth]{figs/region-frac-vs-lin}
+    \caption{Comparison to four different noise schedulers and the corresponding admissible region in Equation~\eqref{equ:fractional-better-regime}, see Appendix~\ref{app:admissible-region-plot-details} for details. 
+    We see that the admissible region (grey) that the Volterra diffusion model is better can be non-empty when compared to popular schedulers, and the region expands as the target variance $\gamma\to0$ (diagonal filled). 
+    Moreover, the Volterra model is especially better at coarse time grid $T\,/\,N$, and the rough regime $H<1\,/\,2$ can be helpful, while at the fine grid the rough regime does not. 
+    At a fixed grid $T\,/\,N$, increasing $H$ generally improve, but can also plateau.}
+    \label{fig:volterra-vs-other-schedulers}
+\end{figure}
+
+As a final remark, for the setting considered here, there exists an optimal scheduler that minimises the actual error in Equation~\eqref{equ:app-integrator-error}, and the scheduler defined by the Volterra diffusion model is unlikely the optimal one.
+However, the setting here is specific to a target distribution, a diffusion model construction, and an integrator choice. 
+Moreover, the advantage condition of the Volterra diffusion model in Equation~\eqref{equ:fractional-better-regime} is only a sufficient one. 
+For general situations the optimal scheduler is hard to obtain, and whether or not the Volterra diffusion model is useful can only be justified empirically in practice.
 
 \subsection{On the class of Volterra Gaussian processes}
-We have so far presented results when the driving term is Gaussian Volterra processes, with fractional Brownian motion being the most notable one. 
-A natural question to ask, is whether there is 
+We have so far presented results when the driving term is Gaussian Volterra processes in general, with fractional Brownian motion as a notable example. 
+A natural question to ask, is to what extent the time reversal theorem holds for the class of Volterra Gaussian processes other than the fractional family. 
 
 
-\section{Conditional fractional generative diffusion models}
+\section{Conditional Volterra diffusion models}
 \label{sec:cond}
+So far we have established time reversal for Volterra Gaussian process driven diffusion models, targeting at a given data distribution $\pi$. 
+In many generative applications, we often need to alter the diffusion model path measure in order to satisfy a given constraint, and to sample from this conditional measure without re-training a model~\citep{Zhao2024rsta, Song2021scorebased}. 
+This is widely used for class conditioning of images, prompt image alignment, molecule generation~\citep{Kalaivanan2025ESSFlow}, fluid dynamics predictions~\citep{Millard2026}, and many other inverse problems~\citep{Daras2024survey}. 
+
+We begin by the simplest case where the goal is to sample from a posterior distribution $\Pi$ defined by a likelihood tilting
+%
+\begin{equation}
+    \radonnikodym{\Pi}{\pi}(x_0) = \frac{r(x_0)}{\ell_r},
+\end{equation}
+%
+where $r>0$ is a given likelihood function. 
+For a standard diffusion model, sampling from $\Pi$ can be achieved by a Doob's $h$-transform~\citep{Song2021scorebased}, and the same principle also extends to the Volterra setting. 
+To see this, recall the noising process 
+%
+\begin{equation}
+    X_t = X_0 + B_t, \quad X_0 \sim \Pi, \quad t\in[0, T],
+\end{equation}
+%
+where we instead replaced the initial distribution $\pi$ by $\Pi$. 
+If we denote by $\bbP^X$ the path measure of $(X_0, B)$ when $X_0 \sim \pi$ and denote by $\bbQ^X$ the measure when $X_0\sim \Pi$, then clearly $\diff \bbQ^X \, /\diff \bbP^X(x) = r(x) \, / \, \ell_r$.
+Moreover, the crucial fact is that the only information about the initial distribution entering the Volterra reversal is via Tweedie's formula in Equation~\eqref{equ:reg-tweedie}. 
+Therefore, the Volterra reversal $Y$ for $\Pi$ is exactly at the same form of Theorem~\ref{thm:rev}, where just by replacing the unconditional score $\grad\log\rho$ with the conditional one $\grad\log \rho + \grad\log h$, where $h$ here stands for a Doob's $h$-function.
+Another important observation is that the likelihood tilting of the Volterra path can be proxied by that of $Z$ which follows immediately from Girsanov theorem, since the tilting only takes effect at the shared initial $Y_0 = Z_0$.
+A formal statement is given as follows. 
+
+\begin{corollary}
+    \label{corollary:doob}
+    Let $D>0$ be a $(\bbP, \calG)$-martingale on $[0, T]$, $\expec_\bbP{D_0} = 1$, $\diff D_\tau = -D_\tau \, \theta_\tau \diff W_\tau$ with $\int_0^{T} \theta_s^2 \diff s < \infty$ $\bbP$-a.s. for an adapted process $\theta$. 
+    Define a transformed measure by $\radonnikodym{\bbQ}{\bbP}|_{\calG_{T}} = D_{T}$, then $\bbQ$-a.s. 
+    %
+    \begin{equation}
+        \begin{split}
+            Z_\tau &= Z_0 - \int^\tau_0 K(T, s) \diff W_s^\bbQ + \int^\tau_0 K(T, u)\, [K(T, u) \, \grad\log\rho_u(Z_u) + \theta_u] \diff u, \\
+            Y_\tau &= Y_0 - \int^\tau_0 K(\tau, s) \diff W_s^\bbQ + \int^\tau_0 K(\tau, u) \,[ K(T, u)\,\grad\log\rho_u(Z_u) + \theta_u] \diff u,\\
+            Z_0 &= Y_0= X_T, \quad Z_T=Y_T=X_0,
+        \end{split}
+    \end{equation}
+    %
+    where $W^\bbQ_\tau = W_\tau + \int^\tau_0 \theta_s \diff s$ is a $(\bbQ, \calG_\tau)$-Brownian motion. 
+\end{corollary}
+%
+\begin{proof}
+    This follows from textbook result by applying Girsanov on $D$ which gives $W^\bbQ$~\citep[see, e.g.,][Thm. 8.9.4]{Kuo2006Book}. 
+    Substituting $W=W^\bbQ-\int\theta_s\diff s$ back to Theorem~\ref{thm:rev} concludes the result.
+\end{proof}
+
+It is important to remark that the corollary above takes the same $W$ in Theorem~\ref{thm:rev}, hence a prefactor $K(T, \cdot)$ usually appear when obtaining the quadratic variation process $\int \theta_s \diff s$ using $Z$.
+More specifically, for the likelihood tilting case, define the Doob' $h$-function and the associated martingale by
+%
+\begin{equation}
+    h_\tau(z) \coloneqq \expec_\bbP{r(X_0) \cond Z_\tau = z}, \quad D_\tau = \frac{\expec_\bbP{r(X_0) \cond \calG_\tau}}{\ell_\tau}, \quad \ell_r \coloneqq \expec_\bbP{r(X_0)}.
+\end{equation}
+%
+Recall the proof of Lemma~\ref{lemma:drift-dt} about how $Z_\tau$ summarises $\calG_\tau$, we have $\expec_\bbP{r(X_0) \cond \calG_\tau} = \expec_\bbP{r(X_0) \cond Z_\tau} = h_\tau(Z_\tau)$.
+Applying It\^{o}'s formula on the resulting $D$ gives
+%
+\begin{equation}
+    \diff D_\tau = -D_\tau \, K(T, \tau) \,\grad\log h_\tau(Z_\tau) \diff W_\tau, 
+\end{equation}
+%
+with $\theta_\tau = K(T, \tau) \,\grad\log h_\tau(Z_\tau)$. 
+
+There are other interesting conditioning cases other than tilting the data distribution. 
+One useful case is pinning at a fixed point like in Doob's diffusion bridge. 
+This asks for a measure $\bbQ = \bbP(\cdot \cond X_0 = x_0)$, and applying Corollary~\ref{corollary:doob} will recover the standard Gaussian bridge~\citep{Gasbarra2007}. 
+
+\subsection{Feynman--Kac path tilting}
+\label{sec:feynman--kac}
+Corollary~\ref{corollary:doob} covers the cases when conditioning of Volterra diffusion model happens at terminal times $\tau=0$ and/or $\tau=T$. 
+Because of the equivalence $Z_0 = Y_0= X_T$ and $Z_T=Y_T=X_0$ at the construction level, any such tilting on the Volterra $Y$ can be achieved via tiling on $Z$ which is a standard diffusion process. 
+Until this point, the Volterra diffusion model had little difference compared to any standard diffusion model from the generative sampling perspective, because so far the Volterra path has not been explicitly exploited for sampling a data point (see also Section~\ref{sec:coupling-bridge}). 
+In Section~\ref{sec:integrators} we have explained that although the two models are ``equivalent'' in continuous time, they are different through the lens of Volterra noise scheduling, and the scheduling makes practical differences at discrete-time simulations. 
+
+However, when the Volterra path is indeed of interests, it becomes hard to obtain closed-form results simply via $Z$ surrogate. 
+Especially, the exact coupling-bridge sampling method in Section~\ref{sec:coupling-bridge} breaks, since obtaining the coupling itself depends on the Volterra path. 
+An important such scenario is Feynman--Kac path tilting, where a change-of-measure depends on the entire path rather than several points. 
+In the generative sampling context, this has been largely utilised for guiding diffusion models following a prescribed path flow~\citep{Skreta2025, Albergo2025NETS, Kalaivanan2026interacting}.
+On the application side, tiling the Volterra path becomes especially useful when $\tau$ represents physical time. 
+As notable examples, \citet{Nobis2025} apply a Schr\"{o}dinger bridge with fractional path for protein prediction, and the classical results by~\citet{Gatheral2018} show that high-frequency finance data are rough.
+
+In this section, we extend the Feynman--Kac formula of standard diffusion models to Volterra paths. 
+We will show a closed-form solution of the tilted Volterra path represented by a reverse-time differential equation. 
+Consequently, in practice, one can develop computational approximations to the closed-form solution as a proposal process to sample from the Feynmann--Kac target with sequential Monte Carlo samplers~\citep{ChopinBook2020, DelMoral2004}.
+
+For pedagogy, let us begin by recalling the classical Feynman--Kac formae for standard diffusion model. 
+Consider two \emph{given} potential functions $\psi\colon[0, T]\times \R^d\to\R$ and $\phi_T\colon\R^d\to\R_{>0}$ which take effect on the path and terminal point, respectively. 
+The Feynman--Kac formula~\citep[][Thm. 11.4.1]{Kuo2006Book} establishes that 
+%
+\begin{equation}
+    U_\tau\coloneqq \exp\biggl(-\int^\tau_0 \psi_s(Z_s) \diff s\biggr)\,\phi_\tau(Z_\tau)
+\end{equation}
+%
+is a $(\bbP, \calG)$-martingale with $\phi_\tau(z) = \expecbig_\bbP{\exp\bigl(-\int^T_\tau\psi_s(Z_s) \diff s\bigr)\,\phi_T(Z_T) \cond Z_\tau =z}$.
+This defines a transformation of measure $\radonnikodym{\bbQ}{\bbP}|_{\calG_T} = U_T \,/\expec_\bbP{U_T}$, and for all $\tau \in[0, T]$ the process 
+%
+\begin{equation}
+    W_\tau^U \coloneqq W_\tau + \int^\tau_0 K(T, u) \grad\log\phi_u(Z_u)\diff u
+\end{equation}
+%
+is a $(\bbQ, \calG_\tau)$-Brownian motion.
+The posterior SDE will contain an additional drift involving $\phi$. 
+This is a trivial extension of Corollary~\ref{corollary:doob}, where the essential change is instead using the harmonic condition $\partial_\tau \phi_\tau + \calA_\tau\phi_\tau = \psi \, \phi$, with $\calA$ the infinitesimal generator of $Z$.
+As an example, setting $\psi = 0$ and $\phi_T = r$ recovers the likelihood tilting case, and setting $\psi_\tau \propto K(T, \tau)^2 \, \norm{\grad\log\rho_\tau}_2^2$ leads to an annealing case of~\citet{Skreta2025}. 
+
+Now we aim to develop a similar theory when applying the potentials $\psi$ and $\phi$ on $Y$. 
+However, due to $Y$ being non-Markov and non-semimartingale, it becomes hard to find a martingale that characterises the desired change-of-measure. 
+The typical It\^{o}--Girsanov approach, as in the above, will not work. 
+A natural extension is via Cameron--Martin theorem which deals broadly with Gaussian processes~\citep{Nualart2006}, as in, for a standard Gaussian random variable $X\in\mathsf{N}(0, 1)$ we have $\expec{f(X + h)} = \expec{f(X)\exp(h\,X - h^2/2)}$. 
+Indeed, \citet{Decreusefond1999} show that a new fBM can be obtained by adding a drift to an old fBM, akin to Girsanov, but this does not extend to $Y$ which is not an fBM but is driven by. 
+
+The approach we follow is by specifically exploiting $Y$'s linearity $\overline{W} \mapsto Y_0 + \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ as in Theorem~\ref{thm:rev}, and the $\exp(-\int \cdots)$ structure (i.e., logsumexp at discrete time partition) of the derivative. 
+This will allow us to apply the celebrated Clark--Ocone formula~\citep[][Prop. 1.3.14]{Nualart2006} which identifies the drift of the change-of-measure on $\overline{W}$.
+The heart of the formula is integration-by-parts using Malliavin differentiation. 
+However, to avoid technical complications from Malliavin and infinite-dimensional calculus, we instead apply Stein's lemma which is the finite-dimensional analogue of the integration-by-parts formula used in Clark--Ocone. 
+The formal result is as follows. 
+
+\begin{theorem}
+    \label{thm:volterra-fk}
+    Define change-of-measure
+    %
+    \begin{equation}
+        \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda_T}{\expec_\bbP{\Lambda_T}}, \quad \Lambda_T \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda_T}< \infty.
+    \end{equation}
+    %
+    Then $W^\Lambda_\tau \coloneqq $
+\end{theorem}
+\begin{proof}
+    See Appendix. 
+\end{proof}
+
 
 \section{Experiments}
 \label{sec:experiments}
@@ -703,7 +1014,7 @@ So, similarly, define the reverse increment process
     \overline{H}_\tau \coloneqq H_T - H_{T -\tau},
 \end{equation}
 %
-and correspondingly $\widetilde{Y}_\tau \coloneqq \widetilde{X}_{T-\tau} = \Phi_{T- \tau} \, \widehat{X}_{T-\tau} \coloneqq \Phi_{T-\tau} \, \widehat{Y}_\tau$, with $\widehat{X}_t \coloneqq X_0 + H_t$ as the state-scaled noising process. 
+and correspondingly $\widetilde{Y}_\tau \coloneqq \widetilde{X}_{T-\tau} = \Phi_{T- \tau} \, X^-_{T-\tau} \coloneqq \Phi_{T-\tau} \, Y^-_\tau$, with $X^-_t \coloneqq X_0 + H_t$ as the state-scaled noising process. 
 Then we get
 %
 \begin{equation}
@@ -719,30 +1030,312 @@ The detailed derivation is in the following equation.
         &= \int^\tau_0 \Phi_{T-u}^{-1} \, \beta_{T-u} \diff (B_T - B_{T-u} - B_T) \\
         &= \int^\tau_0 \Phi_{T-u}^{-1} \, \beta_{T-u} \diff \overline{B}_u \\
         &= \int^\tau_0 \Phi_{T-u}^{-1} \, \beta_{T-u} \diff \int^u_0 K(u, s) \diff \overline{W}_s \\
-        &= \int^\tau_0 f(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 f'(u) \int^u_0 K(u, s) \diff \overline{W}_s \diff u \\
-        &= \int^\tau_0 f(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 f'(u) \int^\tau_0 K(u, s) \,\indicator_{[0, u]}(s) \diff \overline{W}_s \diff u \\
-        &= \int^\tau_0 f(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 \int^\tau_0 f'(u)  K(u, s) \,\indicator_{[0, u]}(s) \diff u\diff \overline{W}_s \\
-        &= \int^\tau_0 f(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 \int^\tau_s f'(u)  K(u, s) \diff u\diff \overline{W}_s \\
+        &= \int^\tau_0 \chi(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 \chi'(u) \int^u_0 K(u, s) \diff \overline{W}_s \diff u \\
+        &= \int^\tau_0 \chi(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 \chi'(u) \int^\tau_0 K(u, s) \,\indicator_{[0, u]}(s) \diff \overline{W}_s \diff u \\
+        &= \int^\tau_0 \chi(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 \int^\tau_0 \chi'(u)  K(u, s) \,\indicator_{[0, u]}(s) \diff u\diff \overline{W}_s \\
+        &= \int^\tau_0 \chi(\tau)\,K(\tau, s) \diff \overline{W}_s - \int^\tau_0 \int^\tau_s \chi'(u)  K(u, s) \diff u\diff \overline{W}_s \\
         &= \int^\tau_0 \varphi(\tau, s) \diff \overline{W}_s
         \label{equ:H-bar}
     \end{split}
 \end{equation*}
 %
-where $f(\tau) \coloneqq \Phi_{T-\tau}^{-1}\,\beta_{T-\tau}$, $\varphi(\tau, s) \coloneqq f(\tau)\,K(\tau, s) - \int^\tau_s f'(u) \, K(u, s) \diff u$. 
+where $\chi(\tau) \coloneqq \Phi_{T-\tau}^{-1}\,\beta_{T-\tau}$, $\varphi(\tau, s) \coloneqq \chi(\tau)\,K(\tau, s) - \int^\tau_s \chi'(u) \, K(u, s) \diff u$. 
 In the derivation above, we applied integration-by-part on $\int^\tau_0 \Phi_{T-u}^{-1} \, \beta_{T-u} \diff \int^u_0 K(u, s) \diff \overline{W}_s$ and Fubini. 
 These technical steps are well justified due to Lemma~\ref{lemma:app-integratability}. 
 It is also possible to apply integration-by-parts on the kernel $K$ which does not require differentiating $f$. 
 
-With $\overline{H}_\tau = \int^\tau_0 \varphi(\tau, s) \diff \overline{W}_s$ as the driving noise for $\widehat{Y}_\tau$, we re-apply the procedure of Theorem~\ref{thm:rev} by replacing $\overline{B}$ with $\overline{H}$ to obtain the reversal of $\widehat{Y}$, and then scale back to $\widetilde{Y}$ with $\widetilde{Y}_\tau = \Phi_{T - \tau} \, \widehat{Y}_\tau$. 
+With $\overline{H}_\tau = \int^\tau_0 \varphi(\tau, s) \diff \overline{W}_s$ as the driving noise for $Y^-_\tau$, we re-apply the procedure of Theorem~\ref{thm:rev} by replacing $\overline{B}$ with $\overline{H}$ to obtain the reversal of $Y^-$, and then scale back to $\widetilde{Y}$ with $\widetilde{Y}_\tau = \Phi_{T - \tau} \, Y^-_\tau$. 
 This concludes the final result. 
+
+\section{Volterra calculus and numerics}
+\label{app:volterra-cal}
+Fractional Brownian motion is a particular class of Volterra Gaussian processes. 
+
+\subsection{Molchan--Golosov properties}
+\label{app:molchan-properties}
+In this paper we frequently use some common properties of the Molchan--Golosov fBM in Definition~\ref{def:fbm}. 
+The first and obvious one is that 
+%
+\begin{equation}
+    \varr{B_T} = T^{2 \, H}
+\end{equation}
+%
+by It\^{o} isometry. 
+Also applying the isometry, we have an upper bound for the predictive variance
+%
+\begin{equation}
+    \begin{split}
+        v_\tau \coloneqq \int_\tau^T K(T, u)^2 \diff u &\leq \int_\tau^T K(T, u)^2 \diff u + \int^\tau_0 (K(T, u) - K(\tau, u))^2 \diff u \\
+        &= \varr{B_T - B_\tau}  = (T-\tau)^{2\, H}.
+        \label{equ:app-v-bound}
+    \end{split}
+\end{equation}
+%
+The lower bound of $v_\tau$ is hard to identified explicitly, but \citet[][Eq. 2.2]{Galeati2024} show that there exists a constant $\delta_H>0$ such that $v_\tau \geq \delta_H \,\abs{T-\tau}^{2 \, H}$. 
+Also due to the upper bound, the constant $\delta_H \leq 1$ cannot be larger than one. 
+Moreover, \citet[][Prop. 3.3]{Sottinen2017} show the asymptotics that $v_\tau = \frac{c_H}{2\,H} \, (T-\tau)^{2\,H} + o((T-\tau)^{2\,H})$, hence, the constant $\delta_H \leq c_H \, / \, (2\,H)$ must be smaller than that leading factor. 
+It is an interesting question whether $c_H \, / \, (2\,H)$ is tight, but this is not within the scope of the paper. 
+Finally,
+%
+\begin{equation}
+    v_\tau \geq \frac{c_H}{2\,H}\,(T-\tau)^{2\,H}.
+\end{equation}
+%
+
+\subsection{Closed-form formula of Molchan--Golosov predictive variance}
+\label{app:molchan-variance-formula}
+The predictive variance $v$ is the key in making the Molchan--Golosov fBM computable, since almost all quantities in this paper relies on computing $v$. 
+The naive way is to approximate $v_\tau \coloneqq \int_\tau^T K(T, u)^2 \diff u$ with quadrature, but this applies efficiently only when the time internal $T-\tau$ is not large. 
+Instead, we show that the predictive variance can be computed in closed form (in the sense of transcendental functions that can be numerically computed up to machine precision). 
+
+Recall the kernel $K$ in Equation~\eqref{equ:molchan-golosov}. 
+By investigating at its integral part, it can be represented by the regularised incomplete beta function for computation favour~\citep[][Thm. 4.1]{Nuzman2000}:
+%
+\begin{equation}
+    \begin{split}
+        K(t, s) = 
+        \begin{cases}
+            c_H^{1/2}\,\bigl(\frac{t \, (t-s)}{s}\bigr)^{H-\frac{1}{2}} + \frac{H}{c_H^{1/2}}\, s^{H-\frac{1}{2}} \, I_{1-s/t}(H+\frac{1}{2}, 1 - 2\,H), &H<\frac{1}{2}, \\
+            \frac{c_H^{1/2}}{2}\,\bigl(\frac{t \, (t-s)}{s}\bigr)^{H-\frac{1}{2}} + \frac{H}{c_H^{1/2}}\, s^{H-\frac{1}{2}} \, I_{1-s/t}(H-\frac{1}{2}, 2 - 2\,H), &H>\frac{1}{2},
+        \end{cases}
+    \end{split}
+\end{equation}
+%
+where $I_x$ is the incomplete regularised beta function with $x=1-s\,/\,t$.
+Then we have the following result. 
+
+\begin{proposition}
+    \label{prop:exact-variance}
+    For all $H\in(0, 1)$, $H\neq 1\,/\,2$, and $0\leq t \leq T$, we have 
+    %
+    \begin{equation}
+        \int^t_0 K(T, s)^2 \diff s = T^{2\, H} \,\bigl( \zeta^2\,\calI_1 + 2\,\zeta\,\eta \,\calI_2 + \eta^2 \, \calI_3 \bigr),
+    \end{equation}
+    %
+    where 
+    %
+    \begin{equation}
+        \begin{split}
+            \zeta &\coloneqq
+            \begin{cases}
+                c_H^{1/2}, & H<1/2, \\
+                \frac{1}{2}\,c_H^{1/2}, & H > 1/2
+            \end{cases}, \quad \eta \coloneqq H \, c_H^{-1/2}, \quad \chi \coloneqq 1-t/T, \\
+            a &\coloneqq 
+            \begin{cases}
+                H+1/2, & H < 1/2, \\
+                H-1/2, & H > 1/2,
+            \end{cases}\quad
+            b \coloneqq 
+            \begin{cases}
+                1-2\,H, & H < 1/2, \\
+                2-2\,H, & H > 1/2,
+            \end{cases} \\
+            \calI_1 &= B(2\,H, 2 - 2\,H)\,\bigl(1 - I_{\chi}(2\,H, 2-2\,H)\bigr), \\
+            \calI_2 &= \frac{1-\chi^{H+1/2}\,I_\chi(a, b)}{H+1/2} - \frac{B(H+\frac{1}{2}+a, b) \, \bigl(1 - I_\chi(H + \frac{1}{2}+a, b)\bigr)}{(H+1/2)\,B(a, b)}, \\
+            \calI_3 &= \frac{(1-\chi)^{2\,H}\,I_\chi(a, b)^2}{2\,H} + \calI_4, \\
+            \calI_4 &= 
+            \begin{cases}
+                (H \, B(a, b))^{-1} \, \calI_2, & H<1/2, \\
+                (H \, B(a, b))^{-1} \,(\calI_5 - \calI_2), & H>1/2,
+            \end{cases} \\
+            \calI_5 &= \frac{1 - \chi^{H-\frac{1}{2}}\,I_\chi(a, b)}{H-1/2} - \frac{B(2\,H-1, 2-2\,H)\,\bigl(1 - I_\chi(2\,H-1, 2-2\,H)\bigr)}{(H-\frac{1}{2})\,B(a, b)}
+        \end{split}
+    \end{equation}
+    %
+\end{proposition}
+%
+\begin{proof}
+    Define change of variable $s=T \, (1-u)$ so that $\diff s = -T \diff u$. 
+    Taking the square and the change-of-variable in the integral, then 
+    %
+    \begin{equation}
+        \int^t_0 K(T, s)^2 \diff s = T^{2\, H} \,\bigl( \zeta^2\,\calI_1 + 2\,\zeta\,\eta \,\calI_2 + \eta^2 \, \calI_3 \bigr)
+    \end{equation}
+    %
+    with 
+    %
+    \begin{equation}
+        \begin{split}
+            \calI_1 &\coloneqq \int_{\chi}^1 u^{2\,H-1} \, (1-u)^{1-2\,H}\diff u, \\
+            \calI_2 &\coloneqq \int_{\chi}^1 u^{H-1/2} \, I_u(a, b) \diff u, \\
+            \calI_3 &\coloneqq \int_{\chi}^1 (1-u)^{2\,H-1}\,I_u(a,b)^2 \diff u.
+        \end{split}
+    \end{equation}
+    %
+    The next is to represent the three integrals above in close form in terms of beta functions. 
+    By~\citet[][Ch. 8.17]{Olver2010handbook}, we use the two recurrence properties
+    %
+    \begin{equation}
+        \partial_x I_x(y, z) = \frac{x^{y-1} \,(1-x)^{z-1}}{B(y, z)}, \quad \int_x^1 u^{y-1}\,(1-u)^{z-1} \diff u = B(y, z)\,\bigl( 1 - I_x(y, z) \bigr).
+    \end{equation}
+    %
+    Hence, immediately, 
+    %
+    \begin{equation*}
+        \calI_1 = B(2\,H, 2 - 2\,H)\,\bigl(1 - I_{\chi}(2\,H, 2-2\,H)\bigr). 
+    \end{equation*}
+    %
+    For $\calI_2$ apply integration by parts
+    %
+    \begin{equation*}
+        \begin{split}
+            \calI_2 &= \int_{\chi}^1 I_u(a, b) \diff \frac{u^{H+\frac{1}{2}}}{H+\frac{1}{2}} \\
+            &= (H+1/2)^{-1}\,\Bigl(1-I_{\chi}(a, b)\,\chi^{H+\frac{1}{2}}\Bigr) - \int_{\chi}^1 \frac{u^{H+\frac{1}{2}+a-1}\,(1-u)^{b-1}}{(H+1/2) \,B(a, b)}\diff u \\
+            &= (H+1/2)^{-1} \, \Bigl[1-I_{\chi}(a, b)\,\chi^{H+\frac{1}{2}} - \frac{B(H+\frac{1}{2}+a, b)(1-I_\chi(H+\frac{1}{2}+a, b))}{B(a, b)}\Bigr].
+        \end{split}
+    \end{equation*}
+    %
+    For $\calI_3$, apply similarly the integration by parts we obtain
+    %
+    \begin{equation}
+        \begin{split}
+            \calI_3 &= \int_\chi^1 I_u(a, b)^2 \diff \Bigl[-\frac{(1-u)^{2\,H}}{2\,H}\Bigr] \\
+            &= I_\chi(a, b)^2\frac{(1-\chi)^{2\,H}}{2\,H} + \int_\chi^1 \frac{u^{a-1} \, (1-u)^{2\,H+b-1}}{H\,B(a,b)}\,I_u(a, b) \diff u
+        \end{split}
+    \end{equation}
+    %
+    Note that the two exponents above $a-1 = H-1/2$ and $2\,H+b-1=0$ when $H<1/2$, and respectively $H-3/2$ and $1$ when $H>1/2$. 
+    Applying again the same integration by parts a few more times as for $\calI_2$ arrive at the final results. 
+\end{proof}
+%
+
+\subsection{Euler--Volterra level 2}
+\label{app:euler-volterra-lv2}
+
+\subsection{Proof of Proposition~\ref{prop:scheduler-compare}}
+\label{app:proof-scheduler-compare}
+Write the marginal variance of the algorithm by $\widehat{\gamma}^\eta_k = \varr{\widehat{Z}_k^\eta}$. 
+Then thanks to the linear Gaussian update of Equation~\eqref{label:num-analysis-z} we have
+%
+\begin{equation}
+    \begin{split}
+        \widehat{\gamma}^\eta_k &= \biggl(1 - \frac{v_{k-1}^\eta-v_k^\eta}{\gamma + v_{k-1}^\eta} \biggr)^2 \, \widehat{\gamma}_{k-1}^\eta + v^\eta_{k-1} - v_k^\eta, \quad \widehat{\gamma}_0^\eta \coloneqq \gamma_0^\eta = \gamma + v_0^\eta \\
+        &= \biggl(\frac{\gamma + v_k^\eta}{\gamma + v^\eta_{k-1}}\biggr)^2 \, \widehat{\gamma}_{k-1}^\eta + v^\eta_{k-1} - v_k^\eta.
+    \end{split}
+\end{equation}
+%
+Unrolling this recursion gives the final marginal variance
+%
+\begin{equation}
+    \widehat{\gamma}^\eta_N = (\gamma + v_N^\eta )^2\, \biggl(\frac{1}{\gamma + v_0^\eta} + \sum_{k=1}^N \frac{v_{k-1}^\eta - v_k^\eta}{(\gamma + v_{k}^\eta)^2}\biggr) = \gamma^2\, \biggl(\frac{1}{\gamma + v_0^\eta} + \sum_{k=1}^N \frac{v_{k-1}^\eta - v_k^\eta}{(\gamma + v_{k}^\eta)^2}\biggr),
+    \label{equ:app-scheduler-compare-2}
+\end{equation}
+%
+where $v^\eta_N = 0$. 
+Now, to show that the error $\widehat{\gamma}_N^\eta - \gamma$ is positive:
+%
+\begin{equation}
+    \begin{split}
+        \widehat{\gamma}^\eta_N - \gamma &= \widehat{\gamma}^\eta_N - \gamma^2 \, \frac{1}{\gamma + v_N^\eta} = \widehat{\gamma}^\eta_N - \gamma^2\,\biggl(\frac{1}{\gamma+v^\eta_N} - \frac{1}{\gamma+v_0^\eta} + \frac{1}{\gamma+v_0^\eta}\biggr) \\
+        &= \widehat{\gamma}^\eta_N - \gamma^2 \, \biggl(\frac{1}{\gamma+v_0^\eta} + \sum_{k=1}^N \frac{1}{\gamma+v^\eta_k} - \frac{1}{\gamma+v^\eta_{k-1}}\biggr) \\
+        &= \widehat{\gamma}^\eta_N - \gamma^2 \, \biggl(\frac{1}{\gamma+v_0^\eta} + \sum_{k=1}^N \frac{v_{k-1}^\eta - v_k^\eta}{(\gamma+v_k^\eta) \, (\gamma+v^\eta_{k-1})}\biggr) \\
+        &= \sum_{k=1}^N\frac{\gamma^2}{(\gamma+v^\eta_k)^2} \, \frac{(v^\eta_{k-1} - v^\eta_k)^2}{\gamma+v_{k-1}^\eta} >0.
+        \label{equ:app-integrator-error}
+    \end{split}
+\end{equation}
+%
+This resembles the classical result that Euler integrator usually inflates target distribution's variance. 
+Next we show that it is actually the last predictive variance $v_{N-1}^\eta$ and maximum slope of the scheduler $\eta$ that affects the most for the error $\widehat{\gamma}^\eta_N - \gamma$. 
+To see the effect, take the last term of Equation~\eqref{equ:app-scheduler-compare-2} out and get
+%
+\begin{equation}
+    \widehat{\gamma}^\eta_{N} = v_{N-1}^\eta+ \gamma^2\,\biggl(\frac{1}{\gamma + v_0^\eta} +\sum_{k=1}^{N-1} \frac{v_{k-1}^\eta - v_k^\eta}{(\gamma + v_{k}^\eta)^2} \biggr) > 0.
+    \label{equ:app-scheduler-compare-n-1}
+\end{equation}
+%
+Recall the two schedulers $g$ and $f$ which denoted by $v^g$ and $v^f$ for their predictive variances in place of $\eta$.
+We can then use the supplied condition $v_{N-1}^f + \zeta_f \, \gamma \leq v_{N-1}^g$ to compare the two schedulers. 
+By the definition of the maximum slope $\zeta_f$ we have $\zeta_f \geq v_{k-1}^f\,/\,v_k^f\geq 1$, hence
+%
+\begin{equation}
+    \gamma + v_{k-1}^f \leq \gamma +  \zeta_f \, v_k^f \leq \zeta_f \, (\gamma + v_k^f).
+\end{equation}
+%
+Therefore,
+%%
+\begin{equation}
+    \begin{split}
+        \sum_{k=1}^{N-1} \frac{v_{k-1}^\eta - v_k^\eta}{(\gamma + v_{k}^\eta)^2} \leq \sum_{k=1}^{N-1} \zeta_f\,\frac{v_{k-1}^\eta - v_k^\eta}{(\gamma + v_{k}^\eta) \, (\gamma + v_{k-1}^\eta)} &= \sum_{k=1}^{N-1} \zeta_f\,\biggl(\frac{1}{\gamma+v_k^\eta} - \frac{1}{\gamma+v_{k-1}^\eta}\biggr) \\
+        &= \zeta_f \, \biggl(\frac{1}{\gamma + v_{N-1}^\eta} - \frac{1}{\gamma + v_0^\eta}\biggr). 
+    \end{split}
+\end{equation}
+%
+Substituting the inequality above back to Equation~\eqref{equ:app-scheduler-compare-n-1} gives $\widehat{\gamma}_N^f \leq v_{N-1}^f + \zeta_f \, \gamma$. 
+This also shows a trivial error upper bound in Equation~\eqref{equ:integrator-error-bound}.
+Then with the condition $v_{N-1}^f + \zeta_f \, \gamma \leq v_{N-1}^g$ concludes $\widehat{\gamma}_N^f\leq v_{N-1}^g < \widehat{\gamma}_N^g$.
+As a side note, this has not used the assumption that the time grids are evenly placed, thus the results hold for flexible time partitions.
+
+Next, we need show a more concrete case of $v$ where the condition $v_{N-1} + \zeta \, \gamma \leq v_{N-1}^g$ can be satisfied. 
+Let $K$ be the Molchan--Golosov kernel, and assume a uniform time partition, that is, $\tau_k = \frac{k}{N}\,T$.
+By Section~\ref{app:molchan-properties}, we have the bound 
+%
+\begin{equation}
+    \frac{c_H}{2\,H} \, (T - \tau)^{2\,H} \leq v_\tau \leq (T - \tau)^{2\,H}, 
+\end{equation}
+%
+thus
+%
+\begin{equation}
+    \frac{v_{k-1}}{v_k} \leq \frac{(\frac{N-k+1}{N} \, T)^{2\, H}\,2\,H}{(\frac{N-k}{N}\,T)^{2\,H}\,c_H} = \frac{2\,H}{c_H} \, \biggl(1 + \frac{1}{N-k}\biggr)^{2\,H} \leq \frac{2^{2\,H+1}\,H}{c_H}, \quad v_{N-1} \leq \Bigl(\frac{T}{N}\Bigr)^{2\,H},
+\end{equation}
+%
+thus $\zeta \leq 2^{2\,H+1}\,H\,/\,c_H$ for this specific case. 
+For the scheduler $g$, we have 
+%
+\begin{equation}
+    v^g_{N-1} = \int^T_{\tau_{N-1}} g_{T-u}^2 \diff u \overset{s=T-u}{=} \int^{T/N}_0 g_s^2\diff s \geq g_0^2 \, \frac{T}{N},
+\end{equation}
+%
+since $t\mapsto g_t$ is positive and non-decreasing. 
+Finally, to make the condition satisfied, set 
+%
+\begin{equation}
+    v_{N-1} + \zeta \, \gamma \leq \Bigl(\frac{T}{N}\Bigr)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq g_0^2 \, \frac{T}{N} \leq v^g_{N-1}. 
+\end{equation}
+%
+Note that the intermediate inequality above gives an explicit region that is easier to verify 
+%
+\begin{equation}
+    \Bigl\lbrace (\Delta, H) \colon \Delta^{2\,H} - g_0^2 \, \Delta + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq 0 \Bigr\rbrace, \quad \Delta = T\,/\,N.
+\end{equation}
+%
+But this stricter region will become empty when $g_0 = 0$ which is the case for most noise schedulers in use. 
+
+\subsection{Details of admissible region visualisation}
+\label{app:admissible-region-plot-details}
+In Figure~\ref{fig:volterra-vs-other-schedulers}, we have compared to four commonly used noise schedulers in practice detailed as follows. 
+%
+\begin{itemize}
+    \item Constant $g_t^2 = 1$ giving $v^g_\tau = \int^T_\tau 1\diff u = T-\tau$, hence $v^g_{N-1} = T \,/\,N$. 
+    \item Linear $g_t^2 = 0.1 + 19.9 \, t$ giving $v^g_\tau = \int^T_\tau g_{T-u}^2 \diff u = 0.1 \, (T-\tau) + 9.95 \, (T-\tau)^2$, hence $v^g_{N-1} = 0.1 \, T \,/\,N + 9.95 \, (T \,/\,N)^2$.
+    \item Linear $g_t^2 = 2 \, t$ giving $v^g_\tau = (T-\tau)^2$, hence $v^g_{N-1} = (T \,/\,N)^2$.
+    \item Geometric $g_t = \iota_{\min} \, (\iota_{\max} \,/\, \iota_{\min})^{t} \, \sqrt{2 \log (\iota_{\max} \,/\, \iota_{\min})}$ with $\iota_{\min} = 0.01$ and $\iota_{\max} = 50$~\citep[][Eq. 30]{Song2021scorebased}, giving $v^g_\tau = \iota_{\min}^2 \, (\iota_{\max} \,/\, \iota_{\min})^{2 \, (T-\tau)} - \iota_{\min}^2$, hence $v^g_{N-1} = \iota_{\min}^2 \, (\iota_{\max} \,/\, \iota_{\min})^{2 \, T \,/\,N} - \iota_{\min}^2$.
+\end{itemize}
+The region $(T\,/\,N)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}$ is then computable as a function of $(T\,/\,N, H)$.
+
+\section{}
+\begin{lemma}[Isserli--Stein]
+    \label{lemma:stein}
+    Let $\xi, Y_1, Y_2, \ldots, Y_n \in\R^d$ be jointly Gaussian distributed and $\expec{\xi} = 0$. 
+    Then for any continuously differentiable function $F\colon\R^{n\times d}\to\R$ we have 
+    %
+    \begin{equation}
+        \expec{\xi \, F(Y_1, Y_2, \ldots, Y_n)} = \sum_{i=1}^n \cov{\xi, Y_i} \expec{\grad_i F(Y_1, Y_2, \ldots, Y_n)}.
+    \end{equation}
+    %
+\end{lemma}
+The lemma above is a special case of the celebrated integration-by-part formula for Gaussian path, see, \citet[][Lemma 1.2.1]{Nualart2006} and~\citep[see][for the fractional setting specifically]{Decreusefond1999}.
+But to avoid infinite-dimensional analysis and Malliavin calculus, we intentionally used this discrete version. 
+This lemma is stated and proved in~\citet[][Lemma 7.2.4]{Vershynin2026}. 
+
+\section{Declaration of AI usage}
 
 % Note: in this sample, the section number is hard-coded in. Following
 % proper LaTeX conventions, it should properly be coded as a reference:
 
 %In this appendix we prove the following theorem from
 %Section~\ref{sec:textree-generalization}:
-
-\section{}
 
 \noindent
 
