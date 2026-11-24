@@ -86,14 +86,14 @@
 \maketitle
 
 \begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
-We develop the time reversal theories of generative diffusion models driven by Gaussian Volterra noising processes, including fractional Brownian motion of arbitrary Hurst index. 
-In contrast to prior establishments, our time reversal theorem is exact and is in closed form. 
-We show that in continuous-time any (unconditional) Volterra diffusion model is completely characterised by a standard diffusion model, and sampling from the reversal adds up no more computation than a standard diffusion model. 
+We develop a new time reversal theory for generative diffusion models driven by Gaussian Volterra noising processes, including fractional Brownian motion of arbitrary Hurst index. 
+In contrast to prior establishments, our time reversal is exact and is in closed form. 
+We show that in continuous-time any (unconditional) Volterra diffusion model can be completely described by a standard diffusion model with time transformation and memory integration. 
 Moreover, we show the conditional versions of the time reversal also in closed form, in the sense of Doob's transform and Feynman--Kac path potentials, enabling inference-time posterior sampling applications. 
 \end{abstract}
 
 \begin{keywords}
-  Generative diffusion models, fractional Brownian motion, time reversal, stochastic differential equations, conditional sampling, Feynman--Kac
+  Generative diffusion models, Volterra processes, fractional Brownian motion, time reversal, stochastic differential equations, conditional sampling, Feynman--Kac
 \end{keywords}
 
 \section{Introduction}
@@ -107,17 +107,17 @@ The core of generative diffusion models in its simplest setting, consists in con
     \mathring{X}_t \coloneqq \mathring{X}_0 + \mathring{W}_t, \quad \mathring{X}_0 \sim \pi, \quad t\in[0, T], 
 \end{equation*}
 %
-and then try to identify a reverse-time process $\mathring{Y}$ such that 
+and then try to construct a reverse-time process $\mathring{Y}$ such that 
 %
 \begin{equation*}
     \mathring{Y}_0 \sim \pi_{\mathrm{ref}}, \quad \mathring{Y}_T \sim \pi, 
 \end{equation*}
 %
 and that the process $\tau\mapsto\mathring{Y}_\tau$ can be progressively simulated starting from a reference distribution $\pi_{\mathrm{ref}}$. 
-Diffusion models are successful because they break down a static sampling problem, which is hard, into to simulating dynamical system subproblems annealed step-by-step, which are easier. 
+Diffusion models have become successful because they break down a static sampling problem, which is hard, into easier subproblems annealed step by step as a dynamical system. 
 
 The construction of such a reversal $\mathring{Y}$ is not unique. 
-The reversal specifications above ask for solving a stochastic process satisfying only two marginal constraints, which gives an ill-posed problem. 
+The reversal requirements above ask for solving a stochastic process satisfying only two marginal constraints, which gives an ill-posed problem. 
 To address this, the canonical construction, in the sense of Anderson--Haussmann--Pardoux~\citep{Haussmann1986}, choose/define the reversal as 
 %
 \begin{equation*}
@@ -127,21 +127,22 @@ To address this, the canonical construction, in the sense of Anderson--Haussmann
 adapted to the filtration $\sigma(\mathring{X}_{T -\tau}; s\leq \tau)$. 
 \citet{Anderson1982} show that the reversal $\mathring{Y}$ can be represented by a semimartingale driven by a Brownian motion adapted to that filtration. 
 In the format of It\^{o} stochastic differential equation (SDE), the drift and dispersion can be written down in closed form by matching the forward and reverse infinitesimal generators~\citep{Anderson1982}. 
-However, \citet{DeBortoli2021} noted that this construction also confines $\pi_{\mathrm{ref}} = \mathring{\pi}_T$, where $\mathring{\pi}_T$ is the distribution of $\mathring{X}_T$ which is usually not tractable, unless in large $T$ regime approximately. 
-For arbitrary given reference $\pi_{\mathrm{ref}}$, the drift of the reversal often has to computed numerically~\citep{Shi2023, Peluchetti2023}. 
+However, \citet{DeBortoli2021} noted that this construction also confines $\pi_{\mathrm{ref}} = \mathring{\pi}_T$, where $\mathring{\pi}_T$ is the distribution of $\mathring{X}_T$ which is typically not tractable unless in large $T$ regime approximately. 
+For arbitrarily given reference $\pi_{\mathrm{ref}}$, the drift of the reversal often has to computed numerically~\citep{Shi2023, Peluchetti2023}. 
 There are weaker reversal constructions as well, in contrast to the path-level construction. 
-These constructions usually forgo the constraint $\lbrace \mathring{Y}_\tau \coloneqq \mathring{X}_{T -\tau} \rbrace_{\tau\in[0,T]}$, and aim to find reversals satisfying marginal-time distributions only, for example, probability flow ordinary differential equations, flow matching, and stochastic interpolants~\citep{Albergo2025}.
-But for the scope of the paper, and especially for making sense of controlling path regularities, we are most interested in the canonical construction. 
+These constructions usually forgo the constraint $\lbrace \mathring{Y}_\tau = \mathring{X}_{T -\tau} \rbrace_{\tau\in[0,T]}$, and aim to find reversals satisfying marginal-time distributions only, for example, probability flow ordinary differential equations (ODEs), flow matching, and stochastic interpolants~\citep{Albergo2025}.
+In this paper, we focus on the canonical construction.
 
-The community has seen a growing interest in generative modelling with more generalised driving noises, such as Poisson [xx], L\'{e}vy [xx], and alpha-stable [xx] processes. 
-In this paper, we are especially concerned with Gaussian noising at a broader class than a standard Brownian motion, such as Volterra process which encodes memory. 
-For pedagogy, we begin with fractional Brownian motion which is a Volterra process, and define the forward-time noising process by
+The community has seen a growing interest in generative modelling with more generalised driving noises, such as Poisson~\citep{Chen2023jump}, L\'{e}vy and alpha-stable~\citep{Shariatian2025} processes, motivated by their respective use cases. 
+In this paper, we are concerned with Volterra noising processes which can be useful when a diffusion model needs to encode memory or control path regularities. 
+This is at a broader class than standard Brownian motions. 
+For pedagogy, we begin with fractional Brownian motions which are a notable class of Volterra processes, and we define the forward-time noising process by
 %
 \begin{equation}
     X_t \coloneqq X_0 + B_t, \quad X_0 \sim \pi, \quad t \in[0, T],
 \end{equation}
 %
-where $B$ is a fractional Brownian motion (fBM)\footnote{Throughout, for notation consistency, we always denote a fractional Brownian motion by $B$, and a standard Brownian motion by $W$. The Hurst index $H$ will not be explicitly mentioned unless it is needed, as most of our results generalise to arbitrary $H\in(0, 1)$. } with Hurst index $H \in(0, 1)$. 
+where $B$ is a fractional Brownian motion (fBM)\footnote{Throughout, for notation consistency, we always denote a Volterra process by $B$, and a standard Brownian motion by $W$.} with Hurst index $H \in(0, 1)$. 
 Define the reversal in the Anderson--Haussmann--Pardoux sense by 
 %
 \begin{equation}
@@ -149,61 +150,60 @@ Define the reversal in the Anderson--Haussmann--Pardoux sense by
 \end{equation}
 %
 where $\calF^Y$ is the (augmented) filtration generated by $Y$. 
-The aim of this paper is to show a representation the reversal $Y$ explicitly, in a computable format which should also cover the special case when $H=1\,/\,2$.
+The aim of this paper is to show a representation the reversal $Y$ exactly and explicitly, in a computable format covering the special case when $H=1\,/\,2$.
+In Section~\ref{sec:borad-volterra} we will elaborate how the development extends to Volterra processes in general.
 
 However, the technical challenge to find such a representation is that the driving process $B$ is neither Markov or semimartingale. 
-The standard time reversal theorem~\citep{Anderson1982, Haussmann1986} specifically depends on these two properties, hence it does not extend to the fractional setting. 
-In fact, the reversal cannot be exactly represented by a conventional It\^{o} diffusion, and it should not even be called a diffusion process, formally speaking. 
+The standard time reversal theorem~\citep{Anderson1982, Haussmann1986} specifically depends on these two properties, hence it does not apply to the fractional setting. 
+In fact, the reversal cannot be exactly represented by an It\^{o} diffusion, although approximations exist~\citep{Nobis2024}. 
 The reversal requires a different representation format and proof technique without relying on the Markov and semimartingale properties of the driving noise. 
 
 Seminal work by~\citet{Darses2007, Decreusefond2013} have proved the existence of the reversal $Y$. 
-Importantly, \citet{Darses2007} have also shown that at the Young regime ($H>1\,/\,2$) the reversal can be decomposed by a drifting process and an fBM, akin to that of a semimartingale. 
-\citet{Decreusefond2013} generalised the results to the rough regime and with multiplicative noise. 
-However, neither of the two results explicitly derived closed form formulation of the reversal, and focused on its existence and structure. 
-For detailed exposition, we refer the readers to Section~[xx]. 
+Importantly, \citet{Darses2007} have also shown that at the Young regime ($H>1\,/\,2$) the reversal can be decomposed by a drifting process and an fBM driven process, akin to that of a semimartingale. 
+\citet{Decreusefond2013} generalised the results to the rough regime with multiplicative noise. 
+However, neither of the two results explicitly derived closed form formulation of the reversal, and they focused on its existence and structure. 
 
 On the other hand, \citet{Nobis2024} avoided the technical challenge by incorporating approximations. 
-More specifically, they project the fractional Brownian motion $B \approx \sum_{j=1}^J w_j \, \Upsilon^j$ onto a weighted system of correlated Ornstein--Uhlenbeck processes $\lbrace \Upsilon^j \rbrace_{j=1}^J$, and then they reverse $X_0 + \sum_{j=1}^J w_j \, \Upsilon^j$ instead, which is Markov and semimartingale, by applying the canonical time reversal theorem~\citep{Anderson1982}. 
+More specifically, they project the fractional Brownian motion $B \approx \sum_{j=1}^J \omega_j \, \Upsilon^j$ onto a weighted system of correlated Ornstein--Uhlenbeck processes $\lbrace \Upsilon^j \rbrace_{j=1}^J$, and then they reverse $X_0 + \sum_{j=1}^J \omega_j \, \Upsilon^j$ instead, which is Markov and semimartingale, by applying the canonical time reversal theorem~\citep{Anderson1982}. 
 Although they show improvements over existing models empirically, several technical concerns remain as follows. 
-Indeed the Markov approximation $\sum_{j=1}^J w_j \, \Upsilon^j$ of the fractional Brownian motion converges to $B$ as $J\to J$ in a norm uniform in $[0, T]$~\citep{Carmona1998, Carmona2000}, this does not imply the convergence of the approximate reversal of $X_0 + \sum_{j=1}^J w_j \, U^j$. 
-We hypothesise that the approximate reversal may converge, however, it is nevertheless unclear what it converges to. 
+Indeed the Markov approximation $\sum_{j=1}^J w_j \, \Upsilon^j$ of the fractional Brownian motion converges to $B$ as $J\to J$ in a norm uniform in $[0, T]$~\citep{Carmona1998, Carmona2000}, this does not imply the convergence of the approximate reversal of $X_0 + \sum_{j=1}^J w_j \, \Upsilon^j$. 
+We hypothesise that the approximate reversal may converge, however, it is nevertheless unclear what it will converge to. 
 \citet{Nobis2024} also empirically observed that when increasing $J$, xxx. 
-Apart from the convergence issue, in terms of computation, their fractional models rely on an augmented score which specifically requires training a fractional model, whereas \citet{Jia2026volterra} improved on the work showing that the training can be removed. 
+Apart from the convergence issue, in terms of computation, their fractional models rely on an augmented score which requires training a fractional model specifically, whereas \citet{Jia2026volterra} improved on the work showing that the training can be removed. 
 For exposition of this line of work, we refer the readers to Appendix~[xx].
 
 In this paper, we explicitly show the closed-form representation of the reversal $Y$. 
-The central gist we take on here, is to specifically leverage the linear Gaussian noising  properties of $B$, so as to enable the change-of-filtration approach in classical stochastic calculus~[xx]. 
-This is also the reason why~\cite{Darses2007, Decreusefond2013} cannot show the closed-form solution, since they consider the non-linear noising drift cases. 
-Although this also implies that our results do not generalise to non-linear cases, for most generative applications, linear Gaussian noising is a sufficient setting. 
+The central gist we take on here, is to specifically leverage the linear Gaussian noising  properties of Volterra $B$, so as to enable a change-of-filtration approach in classical stochastic calculus~\citep{Yor1997}. 
+This is also the reason why~\cite{Darses2007, Decreusefond2013} have not shown the closed-form solution, since they consider non-linear noising drift cases. 
+Although our consideration also implies that the results do not generalise to non-linear cases, for most generative applications, linear Gaussian noising is a sufficient setting. 
 Our contributions are summarised as follows. 
 %
 \begin{enumerate}
-    \item We show a closed-form representation of the reversal $Y_\tau$ adapted to the reverse filtration $\calF^Y_\tau$ in Theorem~[xx]. 
-    Although the technical approach we use is rather classical in stochastic calculus, to the best of our knowledge, this is the first time the fractional reversal has been identified for generative models. (need to explain that this is an insightful result, not useless)
-    Moreover, our results also generalise to a broader class of driving noises, not limited to fractional Brownian motions (see Section~[xx]). 
-    \item We show an equivalence duality between standard diffusion models and the fractional models in continuous time. 
-    Importantly, for any desired fractional generative model, it can be obtained by transforming a standard diffusion model. 
-    This consequently implies that sampling a data point and the path from a fractional generative model can be done exactly by sampling from a (pre-trained) standard diffusion model, without integrating the identified exact fractional reversal. 
-    This is a negative result, showing that a fractional generative diffusion is theoretically no better than a standard diffusion model for unconditional applications like image generation, in continuous time. 
+    \item We show a closed-form representation of the reversal $Y_\tau$ adapted to the reverse filtration $\calF^Y_\tau$ in the sense of~\citet{Anderson1982}. 
+    We show how the result generalises to a broad class of Volterra processes.
+    \item We show an equivalence between standard diffusion models and the Volterra models in continuous time. 
+    Specifically, for any desired Volterra generative diffusion model, it can be obtained by a time transformation of a standard diffusion model with memory integration. 
+    This consequently implies that sampling a data point from a Volterra diffusion model has no difference with sampling from a standard diffusion model.
+    Furthermore, sampling a Volterra reversal path (unconditionally) is also a deterministic integration of a standard diffusion model path.
     The two classes of generative models differ only in practice, when taking, for example, discretisation into account. 
+    We show the cases when the Volterra diffusion model can be beneficial at discrete-time approximation.
     \item We show the conditional versions of the fractional generative model also in closed form, in the sense of Doob and Feynman--Kac.
     This enables inference-time sampling of fractional generative models with likelihood functions on the end points or over the fractional path. 
-    When considering the fractional path potential, the equivalence mentioned above does not hold, and sampling from 
     \item xxx
 \end{enumerate}
 %
 
 The rest of the paper is organised as follows. 
 In Section~\ref{sec:problem-form} we formulate the problem and introduce necessary premises. 
-The main results are given in Section~\ref{sec:main}, especially Theorem [xx] for the exact reversal. 
-In the same section, we also show how to generalise to Ornstein--Uhlenbeck type of fractional noising, the numerical scheme to simulate the reversal, and the equivalence between diffusion models driven by fractional noises and standard Brownian noises. 
-Section~\ref{sec:cond} extends the exact reversal to the conditional setting, as presented in Theorem [xx]. 
+The main results are given in Section~\ref{sec:main}, especially Theorem~\ref{thm:rev} for the exact reversal. 
+In the same section, we also show how to generalise to Ornstein--Uhlenbeck type of noising, the numerical scheme to simulate the reversal, and the equivalence between diffusion models driven by Volterra noises and standard Brownian noises. 
+Section~\ref{sec:cond} extends the exact reversal to the conditional setting presented in Theorem~\ref{thm:volterra-fk} and the computational methods thereof.
 Experiments in~\ref{sec:experiments} show xxx, followed by a discussion
 
-\section{Problem formulation}
+\section{Preliminaries and problem formulation}
 \label{sec:problem-form}
 In this section, we make the settings and the main problem we aim to solve precise. 
-Let us begin by the definition of fractional Brownian motion (fBM) which we will use to define the forward-time noising diffusion model. 
+Let us begin by recalling the classics of fractional Brownian motion (fBM) which we will use to introduce the definition of Volterra processes. 
 
 \begin{definition}
     \label{def:fbm}
@@ -217,7 +217,7 @@ Let us begin by the definition of fractional Brownian motion (fBM) which we will
     Moreover, if is called a Molchan--Golosov fBM if 
     %
     \begin{equation}
-        B_t = \int^t_0 K(t, s) \diff W_s, \quad t>0,
+        B_t = \int^t_0 K_H(t, s) \diff W_s, \quad t>0,
         \label{equ:fbm-volterra}
     \end{equation}
     %
@@ -225,7 +225,7 @@ Let us begin by the definition of fractional Brownian motion (fBM) which we will
     %
     \begin{equation}
         \begin{split}
-            K(t, s) &\coloneqq c_H^{1/2}\Bigl[\Bigl(\frac{t \, (t-s)}{s}\Bigr)^{H-\frac{1}{2}} - \Bigl(H-\frac{1}{2}\Bigr) \, s^{\frac{1}{2}-H} \int^t_s r^{H-\frac{3}{2}} \, (r-s)^{H-\frac{1}{2}} \diff r \Bigr], \quad t>s>0, \\
+            K_H(t, s) &\coloneqq c_H^{1/2}\Bigl[\Bigl(\frac{t \, (t-s)}{s}\Bigr)^{H-\frac{1}{2}} - \Bigl(H-\frac{1}{2}\Bigr) \, s^{\frac{1}{2}-H} \int^t_s r^{H-\frac{3}{2}} \, (r-s)^{H-\frac{1}{2}} \diff r \Bigr], \\
             c_H &= \frac{2 \, H \, \Gamma(\frac{3}{2}-H)}{\Gamma(H+\frac{1}{2}) \, \Gamma(2-2\,H)}.
             \label{equ:molchan-golosov}
         \end{split}
@@ -236,11 +236,38 @@ Let us begin by the definition of fractional Brownian motion (fBM) which we will
 There are different constructions of fBM in literature, and depending on the choice of the Volterra kernel, properties of fBM may or may not be preserved. 
 The textbook construction is via Mandelbrot--van Ness kernel which integrates from infinite past time~\citep{Mandelbrot1968}, whereas Molchan--Golosov simplified the representation showing that integrating from $t=0$ as in Equation~\eqref{equ:fbm-volterra} is already sufficient to preserve the defining properties of fBM~\citep{Jost2008connection}.
 Another commonly used representation is via Holmgren--Riemann--Liouville kernel~\citep{Levy1953}, which has been exploited by~\citet{Nobis2024}. 
-This construction has an much simplified Volterra kernel than Equation~\eqref{equ:molchan-golosov}, but the resulting Volterra process does not define the same object as $B$, and importantly, it loses the stationary increment property $B_t - B_s \sim \mathsf{N}(0, \abs{t - s}^{2\, H})$.
-In this paper, we strictly focus on the Molchan--Golosov construction, as stationary increment is a necessity for showing the exact time reversal. 
+Although the Riemann--Liouville construction has an much simplified Volterra kernel than Equation~\eqref{equ:molchan-golosov}, the resulting Volterra process does not define the same object as $B$, and importantly, it loses the stationary increment property $B_t - B_s \sim \mathsf{N}(0, \abs{t - s}^{2\, H})$.
+The stationary increment turns out to be a key enablement of establishing time reversal for fBMs, as it is a sufficient condition for the following class of processes. 
 
-The problem formulation then is as follows. 
-Let $\pi$ be a probability measure on $\R^d$ representing the data distribution, and $B$ be a $d$-dimensional fBM with Hurst index $H \in (0, 1)$ with independence on each of its coordinate. 
+\begin{definition}[Admissible Volterra process]
+    \label{def:admissible-volterra}
+    A zero-mean continuous-time Gaussian process $B$ is said to be an admissible Volterra process on $[0, T]$ if its reverse correspondence $\overline{B}_\tau \coloneqq B_T - B_{T - \tau}$ admits a representation
+    %
+    \begin{equation}
+        \overline{B}_\tau = \int^\tau_0 K(\tau, s) \diff \overline{W}_s, \quad \sigma(\overline{B}_s; s\leq\tau) = \sigma(\overline{W}_s; s\leq\tau), \quad \tau \in [0, T],
+    \end{equation}
+    %
+    where $\overline{W}$ is a standard Brownian motion, and the kernel variance $\int^\tau_0 K(\tau, s)^2 \diff s < \infty$ is bounded for all $\tau\in[0, T]$. 
+\end{definition}
+
+It is immediate that a standard fBM in Definition~\ref{def:fbm} is an admissible Volterra process due to its stationary increments, and its reverse correspondence kernel $K$ happens to be the same as $K_H$. 
+A natural question to ask, is whether there are processes satisfying Definition~\ref{def:admissible-volterra} other than standard fBMs. 
+The answer depends on if $B$ is defined explicitly or implicitly. 
+
+For a given $B$ (with explicit kernel), it is in general hard to find a reverse correspondence $\overline{B}$ satisfying Definition~\ref{def:admissible-volterra}, apart from the standard fBM. 
+Notable counter-examples are integrated Wiener processes which are not admissible. 
+\citet[][Corollary 3.10]{Jiang2025} characterises conditions when $\overline{B}$ has a Volterra representation, but it remains challenging to explicitly identify the correspondence's kernel which needs to be used at generative sampling. 
+
+However, the class of admissible Volterra process is at large if we instead assign the kernel $K$ explicitly and leave the construction of $B$ implied. 
+Specifically, for any given $K$ and Brownian motion $\overline{W}$, \emph{define} $\overline{B}_\tau \coloneqq \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ and then \emph{define} $B_t \coloneqq \overline{B}_T - \overline{B}_{T-t}$.
+Then this $B$ is automatically an admissible Volterra process. 
+The choice of the kernel is flexible, as long as it satisfies the usual integratibility. 
+Consequently, as we will show later, the construction of the Volterra diffusion model is at large flexibility without having to restrict to named processes.
+Throughout the paper, we follow this construction, and remark that \emph{the kernel $K$ is arbitrarily chosen and is not to be identified}. 
+
+\subsection{Problem formulation}
+With the established definitions, the problem formulation then is as follows. 
+Let $\pi$ be a probability measure on $\R^d$ representing the data distribution, and $B$ be a $d$-dimensional admissible Volterra process with independence on each of its coordinate. 
 Define the forward noising process by 
 %
 \begin{equation}
@@ -271,7 +298,7 @@ The goal is to derive a representation of $Y$ satisfying the usual conditions me
 We are now ready to show the desired representation of $Y$. 
 The central idea is by rethinking the Molchan--Golosov representation $B_t = \int^t_0 K(t, s) \diff W_s$. 
 This linear map representation plainly tells that an fBM is a memorising process driving by a standard Brownian motion which is a Markov martingale. 
-It is then natural to hypothesise in a more generalise way, that if $Y$ can be similarly represented by a Markov semimartingale. 
+It is then natural to hypothesise in a more generalise way, that whether $Y$ can be similarly represented by a Markov semimartingale. 
 That is, to find whether there exit a representation
 %
 \begin{equation}
@@ -282,14 +309,14 @@ That is, to find whether there exit a representation
 where $Z$ is a Markov semimartingale in $\calG$, and the kernel $\mathbf{K}$ are to be identified. 
 If true, then based on the linearity of the semimartingale decomposition, $Y$ can then be represented by a drift term and a another Volterra process with respect to a standard Brownian motion. 
 
-To proceed, define the reverse-incremental process
+To proceed, recall the reverse correspondence process
 %
 \begin{equation}
     \overline{B}_\tau \coloneqq B_T - B_{T - \tau}, \quad \tau\in[0, T].
 \end{equation}
 %
-Clearly, $\overline{B}$ is again an $H$-fBM in Definition~\ref{def:fbm}, since $\expec{\overline{B}_\tau} = 0$ and $\cov{\overline{B}_t, \overline{B}_s} = C(t, s)$. 
-Moreover, $\overline{B}$ is independent of $X_0$. 
+Clearly, $\overline{B}$ is independent of $X_0$. 
+Moreover, $\overline{B}$ is again an $H$-fBM in Definition~\ref{def:fbm} if $B$ is, since $\expec{\overline{B}_\tau} = 0$ and $\cov{\overline{B}_t, \overline{B}_s} = C(t, s)$. 
 The key observation is $Y_\tau = X_{T- \tau} = X_0 + B_{T-\tau}$, so that $Y_\tau = Y_0 - \overline{B}_\tau$, and that there exists a standard Brownian motion $\overline{W}$ giving the representation
 %
 \begin{equation}
@@ -310,15 +337,15 @@ It remains to identify the drift term, and we arrive at the following intermedia
     For any $\tau \in[0, T)$, define 
     %
     \begin{equation}
-        M_\tau \coloneqq \int^\tau_0 K(T, s) \diff \overline{W}_s, \quad R_\tau \coloneqq \int^T_\tau K(T, s) \diff \overline{W}_s
+        Q_\tau \coloneqq \int^\tau_0 K(T, s) \diff \overline{W}_s, \quad R_\tau \coloneqq \int^T_\tau K(T, s) \diff \overline{W}_s
         \label{equ:m-r}
     \end{equation}
     %
-    which split the full noise $\overline{B}_T = M_\tau + R_\tau$ at time $\tau$. 
+    which split the full noise $\overline{B}_T = Q_\tau + R_\tau$ at time $\tau$. 
     Define 
     %
     \begin{equation}
-        Z_\tau \coloneqq Y_0 - M_\tau = X_0 + R_\tau,
+        Z_\tau \coloneqq Y_0 - Q_\tau = X_0 + R_\tau,
         \label{equ:z}
     \end{equation}
     %
@@ -331,7 +358,7 @@ It remains to identify the drift term, and we arrive at the following intermedia
     where $\rho_r$ stands for the marginal distribution of $Z_\tau$. 
 \end{lemma}
 \begin{proof}
-    Based on the definition of $Z_\tau$, we have $Y_0 = Z_\tau + M_\tau$, where the projection $M_\tau = \expecbig{\overline{B}_T \cond \calF_\tau}$ is $\calF_\tau$-measurable. 
+    Based on the definition of $Z_\tau$, we have $Y_0 = Z_\tau + Q_\tau$, where the projection $Q_\tau = \expecbig{\overline{B}_T \cond \calF_\tau}$ is $\calF_\tau$-measurable. 
     Then the generative filtration $\calG_\tau = \sigma(Y_0) \vee \calF_\tau = \sigma(Z_\tau) \vee \calF_\tau$ is characterised by $Z_\tau$ and the driving Brownian motion. 
     Therefore, for any random variable $\Omega$ that is independent of $\calF_\tau$, conditionally on $Z$, we have $\expec{\Omega \cond \calG_\tau} = \expec{\Omega \cond Z_\tau}$. 
     
@@ -365,10 +392,10 @@ It remains to identify the drift term, and we arrive at the following intermedia
 \end{proof}
 
 The lemma above tells a few important messages that are universal for all Gaussian type of generative models. 
-The result states that $Z$ is the only statistics needed to decide the increment $\expecbig{\overline{W}_{\tau+\Delta} - \overline{W}_\tau \cond \calG_\tau}$ in the generative time. 
-Moreover, $Z$ characterises how the data $X_0$ is noised by $R_\tau$, and it can be progressively computed when we know $Y_0$ and $M_\tau$ which are both $\calG_\tau$-measurable. 
+The result states that $Z$ is the only statistics needed to decide on the increment $\expecbig{\overline{W}_{\tau+\Delta} - \overline{W}_\tau \cond \calG_\tau}$ in the generative time. 
+Moreover, $Z$ characterises how the data $X_0$ is noised by $R_\tau$, and it can be progressively computed when we know $Y_0$ and $Q_\tau$ which are both $\calG_\tau$-measurable. 
 Finally and most importantly, Lemma~\ref{lemma:drift-dt} implies that at small $\Delta\to0$ time, $-\grad\log\rho_\tau(Z_\tau) \, K(T, \tau)$ may be the drift of the Brownian motion under the generative filtration. 
-This is formally shown in the following theorem.
+This is formally shown in the following main theorem.
 
 \begin{theorem}[Exact Volterra reversal]
     \label{thm:rev}
@@ -434,7 +461,8 @@ This is formally shown in the following theorem.
 \end{proof}
 
 Theorem~\ref{thm:rev} identifies the exact representation of the reversal $Y$, and we call this \emph{Volterra diffusion model}. 
-It is worth remarking that we barely made any assumptions on the data distribution $\pi$, which is in contrast to the usual time reversal conditions that are implicit and hard to verify in practice~\citep{Haussmann1986}. 
+It is worth remarking that we barely made any technical assumptions on the data distribution $\pi$ apart from the existence of its score. 
+This is in contrast to the usual time reversal conditions that are implicit and hard to verify in practice~\citep{Haussmann1986}. 
 The simplification is due to the Gaussianity of the noising model construction, but on the other hand, the theorem does not generalise to non-linear noising cases. 
 Crucially, the reversal is indeed of the form in Equation~\eqref{equ:y-hypothesis} with a well-defined stochastic integral
 %
@@ -444,7 +472,7 @@ Crucially, the reversal is indeed of the form in Equation~\eqref{equ:y-hypothesi
 \end{equation}
 %
 where $Z$ is the semimartingale satisfying the SDE (see Lemma~\ref{lemma:app-markov-z} for the proof of the Markov property of $Z$) in Equation~\eqref{equ:exact-f-rev}. 
-Thus the Volterra reversal's marginal statistics is thus completely governed by $Z$, and furthermore the Volterra path of $Y_\tau$ is also $\sigma(Z_s; s \leq \tau)$-measurable without any other randomness. 
+Thus the Volterra reversal's marginal statistics is completely governed by $Z$, and furthermore the Volterra path of $Y_\tau$ is also $\sigma(Z_s; s \leq \tau)$-measurable without any other randomness. 
 In particular, the initials and the terminals of $Z$ and $Y$ are almost surely equal. 
 This implies that in continuous-time, a data sample drawn from such a Volterra model is identical to that of a standard diffusion model. 
 The difference lies in the path regularity and intermediate marginals. 
@@ -458,7 +486,7 @@ The reason is that the process $Z$ is a standard It\^{o} diffusion model, satisf
 \end{equation}
 %
 Formally, if we aim to construct a Volterra diffusion model on time horizon $[0, T]$, with specified kernel $K$, then the class of pre-trained standard diffusion models that we can reuse is summarised in Corollary~\ref{corrollary:reuse-ve}.
-Or, in the other way around, if a pre-trained diffusion model is given, what class of Volterra diffusion model can be constructed without training.  
+Or, in the other way around, if a pre-trained diffusion model is given, the corollary states the class of Volterra diffusion model can be implemented without re-training.  
 See also Figure~\ref{label} for an illustration.
 
 \begin{corollary}
@@ -478,9 +506,10 @@ See also Figure~\ref{label} for an illustration.
 
 In other words, the celebrated EDM language~\citep{Karras2022} also extends to a broader class of Gaussian noising, here, the Volterra setting. 
 Recall that the EDM framework allows for equivalently transforming between diffusion models within the Brownian motion class (e.g., OU and variance-exploding) using two scaling: time and state. 
-The additional step extending the framework to the Volterra class, is to perform the memory integration as in Equation~\eqref{equ:y-z-integration}. 
-Importantly, the dependence on the marginal score is retained in the two settings, therefore, the extension to the Volterra setting does not introduce more cost than standard diffusion models in terms of (neural) score evaluations. 
-In the next section, we show how to generalise the reversal to the OU Volterra setting, also using the EDM language. 
+The additional step extending the EDM framework to the Volterra class, is to perform the memory integration as in Equation~\eqref{equ:y-z-integration}. 
+Importantly, the dependence on the marginal score is retained in the two classes. 
+Therefore, the extension to the Volterra setting does not introduce more computational cost than standard diffusion models in terms of (neural) score evaluations. 
+In the next section, we show how to generalise the reversal to the OU Volterra setting, also using the EDM technique. 
 
 \begin{figure}[t!]
     \centering
@@ -577,9 +606,9 @@ Similarly, the analogue of Corollary~\ref{corrollary:reuse-ve} for reusing pre-t
 \subsection{Numerical scheme}
 \label{sec:integrators}
 In this section we establish numerical methods for Volterra diffusion models. 
-In particular, since the training of a Volterra diffusion model is the same as a standard diffusion model, we here focus on sampling of (trained) Volterra diffusion models. 
-To proceed, define a time partition $0 \eqcolon \tau_0 < \tau_1 < \tau_2 < \cdots < \tau_N\coloneqq T$, the goal is to numerically sample from the paths $\{(Y_{\tau_i}, Z_{\tau_i})\}_{i=0}^N$ at the times. 
-Recall Theorem~\ref{thm:rev} and write the equation at the time partition:
+In particular, since the training of a Volterra diffusion model is the same as a standard diffusion model, we here focus on sampling of trained Volterra diffusion models. 
+To proceed, define a time partition $0 \eqcolon \tau_0 < \tau_1 < \tau_2 < \cdots < \tau_N\coloneqq T$, the goal is to numerically sample from the paths $\{(Y_{\tau_i}, Z_{\tau_i})\}_{i=0}^N$ at the partition. 
+Recall Theorem~\ref{thm:rev} and write the equation at the time partition with
 %
 \begin{equation}
     \begin{split}
@@ -591,15 +620,15 @@ Recall Theorem~\ref{thm:rev} and write the equation at the time partition:
 where sampling $Z$ is the same as with sampling from an SDE, and sampling $Y$ requires integrations along the time or along $Z$ as per Equation~\eqref{equ:y-z-integration}. 
 
 However, the commonly used Euler--Maruyama method does not efficiently apply here for a few reasons. 
-First and foremost, the Euler--Maruyama integrator requires point evaluations of the kernel $K$, whereas many Volterra kernels admit singularities (e.g., Molchan--Golosov kernel in Definition~\ref{def:fbm} is singular at $K(\cdot, 0)$ and diagonal).
-Although this can be numerically remedied, for instance, with midpoint evaluations instead of left-point (see~Algorithm~\ref{algo:euler-maruyama} for example), this does not come along well with the second problem. 
+First and foremost, the Euler--Maruyama integrator requires point evaluations of the kernel $K$, whereas many Volterra kernels admit singularities (e.g., Molchan--Golosov kernel in Definition~\ref{def:fbm} is singular at $K(\cdot, 0)$ and at diagonal).
+Although this can be numerically remedied, for instance, with midpoint evaluations instead of left-point, this does not come along well with the second problem. 
 It has been well know that the Euler--Maruyama integrator suffers from fractional noises especially at the rough regime~\citep{Moritoki2027, Huang2023, Butkovsky2021}. 
-Generally, the Euler--Maruyama integrator for additive Volterra noise converges equal or worse than for a standard SDE. 
+Generally, the Euler--Maruyama integrator for additive Volterra noise converges equally or worse than a standard SDE. 
 This motivates us to develop a more efficient numerical method specific for Volterra kernels $K$. 
 
 A more efficient integrator can be developed based on the following observations.
 Although the kernel $K$ may admit singularities, the mapping $\phi\mapsto\int K(\cdot, u) \,\phi(u) \diff u$ and isometry $K\mapsto\int K(\cdot, u) \diff W_u$ are mostly are finite. 
-Moreover, for many Volterra kernels, the predictive variance
+Moreover, for many Volterra kernels, their predictive variance
 %
 \begin{equation}
     V(s, \tau) \coloneqq \int^\tau_0 K(s, u)^2 \diff u, \quad 0\leq \tau\leq s \leq T, \quad v_\tau = V(T, T) - V(T, \tau),
@@ -618,9 +647,9 @@ Hence, for any test function $\phi$ we can introduce the approximation
     \end{split}
 \end{equation*}
 %
-where the last line above is arrived by the Cauchy--Schwartz bound which is strict. 
+where the last line above is arrived by the Cauchy--Schwartz bound which is tight. 
 In this way, we can integrate the driving noise for $Z$ exactly, and partially exactly for the drift $\int_{\tau_{j-1}}^{\tau_j} K(T, u)^2\,\grad\log\rho_u(Z_u)\diff u \approx V_{N, j} \, \grad\log\rho_{\tau_{j-1}}(Z_{\tau_{j-1}})$ which uses left-point approximation to the score. 
-The only error for simulating $Z$ would then be upper bounded by the integration of the non-linear score function, and this can be controlled with the number of score evaluations willing to take~\citep{Lu2022}. 
+The only error for simulating $Z$ would then be upper bounded by the integration of the non-linear score function, and this can be controlled by the number of score evaluations willing to take~\citep{Lu2022}. 
 The resulting numerical scheme, which we call Euler--Volterra, is presented in Algorithm~\ref{algo:euler-volterra-lv1}~\citep[cf.][]{Jourdain2025, Song2021scorebased}. 
 %Importantly, the update step of $Z$ can be rewritten in terms of $v$ in Equation~\eqref{equ:v} as 
 %%
@@ -648,55 +677,54 @@ The resulting numerical scheme, which we call Euler--Volterra, is presented in A
 
 It is worth remarking that the approximation above does not simulate the driving noise of $Y$ exactly, and the drift approximation also introduces a Cauchy--Schwartz bound. 
 Thus it is suboptimal for simulating the \emph{path} of $Y$. 
-However, intriguingly, the numerically approximated terminal values $Z_{\tau_N} = Y_{\tau_N}$ happens to be equal, regardless of the path-level approximations to $Y$. 
-The almost-sure equivalence $Z_T = Y_T$ in Theorem~\ref{thm:rev} is preserved by the Euler--Volterra scheme which is effectively an optimal integrator if the Volterra path of $Y$ is not of interests, and up to one score evaluation can be afforded. 
+However, intriguingly, the numerically approximated terminal values $Z_{\tau_N} = Y_{\tau_N}$ happens to be equal too, regardless of the path-level approximations to $Y$. 
+The almost-sure equivalence $Z_T = Y_T$ in Theorem~\ref{thm:rev} is preserved by the Euler--Volterra scheme which is effectively an optimal integrator if the Volterra path of $Y$ is not of interests, and up to one score evaluation that can be afforded. 
 If an application does demand the path of $Y$, there are two strategies to proceed from Euler--Volterra. 
 
-One strategy, which we call Euler--Volterra (level 2), is to eliminate the introduced approximations by computing the predictive covariance 
+One strategy, which we call Euler--Volterra level 2, is to eliminate the introduced approximations by computing the predictive covariance 
 %
 \begin{equation*}
     \int_{\tau_{j-1}}^{\tau_j} K(\tau_i, s) \, K(\tau_k, s) \diff s, \quad j\leq i, \quad j\leq k.
 \end{equation*}
 %
-This will enable exact integration of the Volterra driving noise of $Y$ and also the drift of $Y$ up to score approximations. 
-For details and the resulting algorithm, see Appendix~\ref{app:euler-volterra-lv2}. 
-However, the caveat is that for many Volterra kernels their predictive covariances are hardly available in closed form.
-Especially for the Molchan--Golosov kernel, we believe that a closed-form of the predictive covariance exists and can be similarly derived following Appendix~\ref{app:molchan-variance-formula}, but its formula would be too extensive to gain any numerical advantage than merely applying quadratures. 
-In practice, the covariance can be numerically approximated via suitable quadrature methods, such as Gauss--Jacobi and tanh-sinh quadratures for singular integrands~\citep{Davis2007}. 
+This will enable exact integration of the Volterra driving noise of $Y$ and also the drift of $Y$ up to the score approximation. 
+For exposition and the resulting algorithm, see Appendix~\ref{app:euler-volterra-lv2}. 
+A caveat is that for some known Volterra kernels their predictive covariances are hardly available in closed form.
+Especially for the Molchan--Golosov kernel, we believe that a closed-form of the predictive covariance exists and can be similarly derived following the routine in Appendix~\ref{app:molchan-variance-formula}, but its formula would be too long to gain any numerical advantage than merely applying quadrature approximation. 
+In practice, the covariance can be numerically approximated via suitable quadrature methods, such as Gauss--Jacobi and tanh-sinh quadratures for singular kernels~\citep{Davis2007}. 
 
 \subsubsection{Exact path sampling via reciprocal bridge}
 \label{sec:coupling-bridge}
 Another strategy to sample a path of $Y$ draws on the fact that $Z$ is the reciprocal Markov projection of $Y$~\citep{Shi2023}. 
-By Theorem~\ref{thm:rev}, $Z$ and $Y$ share exactly the same coupling between the initial $Y_0=Z_0$ and terminal $Y_T = Z_T$, which we denote $\Gamma$. 
+By Theorem~\ref{thm:rev}, $Z$ and $Y$ share exactly the same coupling between the initial $Y_0=Z_0$ and terminal $Y_T = Z_T$, which we denote by $\Gamma$. 
 By disintegration~\citep{Leonard2014, Shi2023}, the $Y$ intermediate path measure is $\int \bbP^Y_{\cond 0, T}(y_0, y_T) \diff \Gamma(y_0, y_T)$, where $\bbP^Y_{\cond 0, T}$ stand for the path measure of the Volterra bridge. 
 Therefore, sampling a path from $Y$ can be simplified as follows. 
 First, draw $(Z_0, Z_T)$ from the reversal, and then sample the Gaussian bridge of the noising process $\lbrace X_t = x_0 + B_t\colon x_0 = Z_T, X_T = Z_0\rbrace$. 
 Sampling from a Gaussian bridge can be done exactly at arbitrary time partition with Gaussian regression formula, as long as the Volterra covariance is available, or if it can be progressively simulated~\citep{Gasbarra2007}. 
 
-Therefore, numerically sampling from the Volterra path $Y$ is at the same difficulty as sampling from a standard diffusion model path $Z$, and the approximation error is solely due to the coupling not to the Volterra path.
-However, this statement may not generalise outside of the Euler--Volterra integrator, as this integrator guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
-When another integrator is used, the coupling from $Z$ and $Y$ may not be the same.  
-It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge. 
+Therefore, numerically sampling from the Volterra path $Y$ does not always need to simulate Theorem~\ref{thm:rev}.
+However, this statement may not generalise to other integrators, as the Euler--Volterra integrator guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
+When another integrator is used, the coupling obtained from discrete-time approximations to $Z$ and $Y$ may not be the same, for instance, using Euler--Maruyama naively. 
+It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge due to the discrete-time difference. 
 
-However, the approach does not always extend to the conditional setting. 
+However, the reciprocal bridge approach does not always extend to the conditional setting. 
 When conditioning $Y$ on the entire path, the conditional coupling depends on the Volterra path, and it may not be simply obtained via couplings of standard diffusion models. 
+Progressively simulating the $Y$ reversal in Theorem~\ref{thm:rev} is still needed.
 See Section~\ref{sec:feynman--kac} for exposition.
-
-% WAIT! This may not be true, if I build the reversal explicity while leaving the noising implicit!!!
 
 \subsubsection{Analysis of Volterra diffusion model for generative sampling}
 \label{sec:numerical-benefit}
-Corollaries~\ref{corrollary:reuse-ve} and~\ref{corrollary:reuse-ou} show that the Volterra diffusion model defines a transformation from standard diffusion models, under a Volterra noise scheduling defined by the kernel $K$.
+Corollaries~\ref{corrollary:reuse-ve} and~\ref{corrollary:reuse-ou} show that the Volterra diffusion model defines a transformation from standard diffusion models, under a Volterra noise scheduling based on the kernel $K$.
 It remains to justify whether such a noise scheduling is useful for generative sampling. 
 However, choosing a suitable noise scheduler for generative sampling is largely an engineering problem and is usually chosen by hand depending on applications. 
-Recently, there has been established theoretical results, for instance, \citet{Sabour2024} show an optimal scheduler but it is under Gaussian data, a specific integrator, and deterministic flow models. 
+Recently, there has been established theoretical results, for instance, \citet{Sabour2024} show an optimal scheduler under Gaussian data, a specific integrator, and deterministic flow models. 
 Similarly, \citet[][Thm. 2.2]{Chen2023bound} and~\citet{Hurault2026} also show quantitative bounds to guide choosing a noise scheduler. 
 However, the technical conditions in these results do not generalise to the Volterra reversal and our specific Algorithm~\ref{algo:euler-volterra-lv1}. % need to triple check here, did't have much time to read in details.
-As such, in this section, we aim to explicitly identify cases where the Volterra scheduler is guaranteed to be better than commonly used scheduling under the integrator in Algorithm~\ref{algo:euler-volterra-lv1}. 
+As such, in this section, we aim to explicitly identify cases where the Volterra scheduler is guaranteed to be better than commonly used schedulers under the Euler--Volterra integrator. 
 
 \paragraph{Settings} In this section only, we consider a data distribution $\pi = \mathsf{N}(m, \gamma)$ similar to~\citet{Sabour2024, Pierret2025} in order to obtain analytical and conclusive results. 
 To compare various noise schedulers, we take on the EDM framework~\citep{Karras2022}, since different noise schedulers essentially define different time transformations.
-We can then unify different diffusion models under the same $Z$ in Algorithm~\ref{algo:euler-volterra-lv1} as 
+We can then unify different diffusion models sampled by Algorithm~\ref{algo:euler-volterra-lv1} as 
 %
 \begin{equation}
     \widehat{Z}_k^\eta = \widehat{Z}_{k-1}^\eta + (v_{k-1}^\eta - v_k^\eta) \, s(\widehat{Z}_{k-1}^\eta, v_{k-1}^\eta) - \sqrt{v_{k-1}^\eta - v_k^\eta} \, \epsilon_k, \quad \widehat{Z}_0^\eta \sim \mathsf{N}(m, \gamma + v_0^\eta),
@@ -720,7 +748,7 @@ We then show two results as follows.
         \gamma < \widehat{\gamma}_N^f < \widehat{\gamma}_N^g.
     \end{equation*}
     %
-    Moreover, if specifically choosing $f_t = K(T, T-t)$ and $g\geq 0$ is non-decreasing, then the above holds when 
+    Moreover, if specifically choosing $f_t = K_H(T, T-t)$ and $g\geq 0$ is non-decreasing, then the above holds when 
     %
     \begin{equation}
         \Bigl(\frac{T}{N}\Bigr)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}.
@@ -771,6 +799,7 @@ Moreover, the advantage condition of the Volterra diffusion model in Equation~\e
 For general situations the optimal scheduler is hard to obtain, and whether or not the Volterra diffusion model is useful can only be justified empirically in practice.
 
 \subsection{On the class of Volterra Gaussian processes}
+\label{sec:borad-volterra}
 We have so far presented results when the driving term is Gaussian Volterra processes in general, with fractional Brownian motion as a notable example. 
 A natural question to ask, is to what extent the time reversal theorem holds for the class of Volterra Gaussian processes other than the fractional family. 
 
@@ -1153,7 +1182,7 @@ Also applying the isometry, we have an upper bound for the predictive variance
 %
 \begin{equation}
     \begin{split}
-        v_\tau \coloneqq \int_\tau^T K(T, u)^2 \diff u &\leq \int_\tau^T K(T, u)^2 \diff u + \int^\tau_0 (K(T, u) - K(\tau, u))^2 \diff u \\
+        v_\tau \coloneqq \int_\tau^T K_H(T, u)^2 \diff u &\leq \int_\tau^T K_H(T, u)^2 \diff u + \int^\tau_0 (K_H(T, u) - K_H(\tau, u))^2 \diff u \\
         &= \varr{B_T - B_\tau}  = (T-\tau)^{2\, H}.
         \label{equ:app-v-bound}
     \end{split}
@@ -1176,12 +1205,12 @@ The predictive variance $v$ is the key in making the Molchan--Golosov fBM comput
 The naive way is to approximate $v_\tau \coloneqq \int_\tau^T K(T, u)^2 \diff u$ with quadrature, but this applies efficiently only when the time internal $T-\tau$ is not large. 
 Instead, we show that the predictive variance can be computed in closed form (in the sense of transcendental functions that can be numerically computed up to machine precision). 
 
-Recall the kernel $K$ in Equation~\eqref{equ:molchan-golosov}. 
+Recall the kernel $K_H$ in Equation~\eqref{equ:molchan-golosov}. 
 By investigating at its integral part, it can be represented by the regularised incomplete beta function for computation favour~\citep[][Thm. 4.1]{Nuzman2000}:
 %
 \begin{equation}
     \begin{split}
-        K(t, s) = 
+        K_H(t, s) = 
         \begin{cases}
             c_H^{1/2}\,\bigl(\frac{t \, (t-s)}{s}\bigr)^{H-\frac{1}{2}} + \frac{H}{c_H^{1/2}}\, s^{H-\frac{1}{2}} \, I_{1-s/t}(H+\frac{1}{2}, 1 - 2\,H), &H<\frac{1}{2}, \\
             \frac{c_H^{1/2}}{2}\,\bigl(\frac{t \, (t-s)}{s}\bigr)^{H-\frac{1}{2}} + \frac{H}{c_H^{1/2}}\, s^{H-\frac{1}{2}} \, I_{1-s/t}(H-\frac{1}{2}, 2 - 2\,H), &H>\frac{1}{2},
@@ -1197,7 +1226,7 @@ Then we have the following result.
     For all $H\in(0, 1)$, $H\neq 1\,/\,2$, and $0\leq t \leq T$, we have 
     %
     \begin{equation}
-        \int^t_0 K(T, s)^2 \diff s = T^{2\, H} \,\bigl( \zeta^2\,\calI_1 + 2\,\zeta\,\eta \,\calI_2 + \eta^2 \, \calI_3 \bigr),
+        \int^t_0 K_H(T, s)^2 \diff s = T^{2\, H} \,\bigl( \zeta^2\,\calI_1 + 2\,\zeta\,\eta \,\calI_2 + \eta^2 \, \calI_3 \bigr),
     \end{equation}
     %
     where 
@@ -1345,7 +1374,7 @@ Moreover, their covariance is
 If $C$ is available, it is then possible to compute matrices
 %
 \begin{equation*}
-    \Theta_j = 
+    \Xi_j = 
     \begin{bmatrix}
         C_{j, j, j} & C_{j, j+1, j} & \cdots & C_{j, N, j} \\
         C_{j+1, j, j} & C_{j+1, j+1, j} & \cdots & C_{j+1, N, j} \\
@@ -1358,7 +1387,7 @@ If $C$ is available, it is then possible to compute matrices
 and the algorithm for simulating the noise paths $\lbrace (\calY_{\tau_i}, \calZ_{\tau_i})\rbrace_{i=1}^N$ is as follows.
 \begin{enumerate}
     \item Simulate i.i.d $\lbrace \epsilon_{i,j} \rbrace_{i,j=1}^N \sim \mathsf{N}(0, 1)$. 
-    \item For $j=1,2,\ldots, N$, pre-compute $\Theta_1, \Theta_2, \ldots, \Theta_N$, and their Cholesky $L_1, L_2, \ldots, L_N$. 
+    \item For $j=1,2,\ldots, N$, pre-compute $\Xi_1, \Xi_2, \ldots, \Xi_N$, and their Cholesky $L_1, L_2, \ldots, L_N$. 
     Compute vectors $A_{j:N, j} = L_j \, \epsilon_{j:N, j}$ and store them in a triangular matrix.
     \item Compute $Z_{\tau_i} = \sum_{j=1}^i A_{N, j}$ and $Y_{\tau_i} = \sum_{j=1}^i A_{i, j}$ for any $i = 1,2,\ldots, N$.
 \end{enumerate}
@@ -1609,7 +1638,7 @@ To do this with finite-dimensional calculus, choose time partition $\calP_n \col
     \Lambda_n(y_1, y_2, \ldots, y_n) \coloneqq \exp\Bigl(-\sum_{i=1}^n \psi_{u_i}(y_i)\,\delta_i\Bigr) \, \phi_{u_n}(y_n), \quad \delta_i = u_i - u_{i-1}. 
 \end{equation}
 %
-Recall again that $Y_u = Y_0 - \overline{B}_u = X_0 + M_u + R_u - \overline{B}_u$. 
+Recall again that $Y_u = Y_0 - \overline{B}_u = X_0 + Q_u + R_u - \overline{B}_u$. 
 The reparametrisation that makes Stein's lemma applicable on  $\expec{\xi \, \Lambda}$ is conditioning on the filtration $\calH_\tau\coloneqq \calG_\tau \vee \sigma(X_0) = \calF_\tau \vee \sigma(R_\tau) \vee \sigma(X_0)$, so that $\expec{\xi \, \Lambda \, A} = \expecbig{\expec{\xi \, \Lambda \cond \calH_\tau} \, A}$, where $A$ is $\calH_\tau$-measurable because $\calG_\tau \subset \calH_\tau$. 
 By Stein's lemma~\ref{lemma:stein} we have
 %
@@ -1800,6 +1829,18 @@ where the second line above is obtained via Fisher's identity in Lemma~\ref{lemm
 %
 
 \section{Declaration of AI usage}
+The idea and the development of the main results are independent of generative AI. 
+More specifically, AI models have not been involved in producing the first technical note and the first draft, and we have made these two publicly available at \url{xxx}. 
+We also declare that AI models have not been incorporated at all to even revise the language of the paper, as we all know, current AI models do not speak understandable English. 
+All texts are human written.
+
+The part that we incorporated AI models are as follows. 
+After the first draft has been made, we have instructed xx to hard reject the paper as a reviewer, and we then revised the draft based on the feedback. 
+During this process, xx have found xx, and we have fixed them. 
+We have also used AI to search for existing results as a search engine, and they have not been asked to write any discussion. 
+As an example, AI was asked to look for developed theories of optimal noise schedulers. 
+AI returned a list of papers~\citep[e.g.,][]{Sabour2024}, and we read them by ourselves.
+The authors have used xx to 
 
 % Note: in this sample, the section number is hard-coded in. Following
 % proper LaTeX conventions, it should properly be coded as a reference:
