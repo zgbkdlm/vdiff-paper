@@ -416,6 +416,7 @@ This is formally shown in the following theorem.
     \begin{equation}
         \begin{split}
             \expec{\grad\log\rho_u(Z_u) \cond \calG_\tau} = \expecbig{ -v_u^{-1}\expec{R_u \cond \calG_u} \cond \calG_\tau } = -v_u^{-1} \expec{R_u \cond Z_\tau}.
+            \label{equ:g-z-tweedie}
         \end{split}
     \end{equation}
     %
@@ -602,6 +603,7 @@ Moreover, for many Volterra kernels, the predictive variance
 %
 \begin{equation}
     V(s, \tau) \coloneqq \int^\tau_0 K(s, u)^2 \diff u, \quad 0\leq \tau\leq s \leq T, \quad v_\tau = V(T, T) - V(T, \tau),
+    \label{equ:arbitrary-pred-variance}
 \end{equation}
 %
 can be computed in closed form and numerically up to machine precision.
@@ -632,13 +634,13 @@ The resulting numerical scheme, which we call Euler--Volterra, is presented in A
     \SetAlgoLined
     \DontPrintSemicolon
     \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, and time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
-    \KwOutputs{The generative approximate sample path $Y_{0}, Y_{\tau_1}, \ldots, Y_{T}$}
+    \KwOutputs{The generative approximate sample path $Y_{0}, Y_{1}, \ldots, Y_{N}$}
     Pre-compute a triangular matrix $\lbrace V_{i, j}\colon i=1,2,\ldots,N, j=1,2,\ldots, i \rbrace $\;
     $Z_0 \gets Y_0 \sim \int \mathsf{N}(x_0, T^{2 \, H}) \diff \pi(x_0)$ \;
     \For{$k=1, 2, \ldots, N$}{%
         $\epsilon_k \sim \mathsf{N}(0, 1)$\;
-        $Z_{\tau_k} \gets Z_{\tau_{k-1}} + s(Z_{\tau_{k-1}}, v_{\tau_{k-1}}) \, V_{N, k} - \sqrt{V_{N, k}}\,\epsilon_k$\;
-        $Y_{\tau_k} \gets Y_0 + \sum_{j=1}^k s(Z_{\tau_{j-1}}, v_{\tau_{j-1}}) \, \sqrt{V_{k, j} \, V_{N, j}} -\sqrt{V_{k, j}} \, \epsilon_j$
+        $Z_{k} \gets Z_{k-1} + s(Z_{k-1}, v_{k-1}) \, V_{N, k} - \sqrt{V_{N, k}}\,\epsilon_k$\;
+        $Y_{k} \gets Y_0 + \sum_{j=1}^k s(Z_{j-1}, v_{j-1}) \, \sqrt{V_{k, j} \, V_{N, j}} -\sqrt{V_{k, j}} \, \epsilon_j$
     }
     \caption{Euler--Volterra (level 1) for the fractional reversal in Theorem~\ref{thm:rev}}
     \label{algo:euler-volterra-lv1}
@@ -679,6 +681,8 @@ It then becomes a matter of practical choice whether one should simulate Theorem
 However, the approach does not always extend to the conditional setting. 
 When conditioning $Y$ on the entire path, the conditional coupling depends on the Volterra path, and it may not be simply obtained via couplings of standard diffusion models. 
 See Section~\ref{sec:feynman--kac} for exposition.
+
+% WAIT! This may not be true, if I build the reversal explicity while leaving the noising implicit!!!
 
 \subsubsection{Analysis of Volterra diffusion model for generative sampling}
 \label{sec:numerical-benefit}
@@ -862,11 +866,11 @@ Consider two \emph{given} potential functions $\psi\colon[0, T]\times \R^d\to\R$
 The Feynman--Kac formula~\citep[][Thm. 11.4.1]{Kuo2006Book} establishes that 
 %
 \begin{equation}
-    U_\tau\coloneqq \exp\biggl(-\int^\tau_0 \psi_s(Z_s) \diff s\biggr)\,\phi_\tau(Z_\tau)
+    E_\tau\coloneqq \exp\biggl(-\int^\tau_0 \psi_s(Z_s) \diff s\biggr)\,\phi_\tau(Z_\tau)
 \end{equation}
 %
 is a $(\bbP, \calG)$-martingale with $\phi_\tau(z) = \expecbig_\bbP{\exp\bigl(-\int^T_\tau\psi_s(Z_s) \diff s\bigr)\,\phi_T(Z_T) \cond Z_\tau =z}$.
-This defines a transformation of measure $\radonnikodym{\bbQ}{\bbP}|_{\calG_T} = U_T \,/\expec_\bbP{U_T}$, and for all $\tau \in[0, T]$ the process 
+This defines a transformation of measure $\radonnikodym{\bbQ}{\bbP}|_{\calG_T} = E_T \,/\expec_\bbP{E_T}$, and for all $\tau \in[0, T]$ the process 
 %
 \begin{equation}
     W_\tau^U \coloneqq W_\tau + \int^\tau_0 K(T, u) \grad\log\phi_u(Z_u)\diff u
@@ -891,17 +895,17 @@ The formal result is as follows.
 
 \begin{theorem}
     \label{thm:volterra-fk}
-    Assume that $\psi$ is continuously differentiable. 
+    Assume that $\psi$ and $\phi$ are continuously differentiable, bounded from below, and their gradients $\abs{\grad\psi}, \abs{\grad\phi}$ are bounded from above. 
     Define change-of-measure
     %
     \begin{equation}
-        \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda_T}{\expec_\bbP{\Lambda_T}}, \quad \Lambda_T \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda_T}< \infty.
+        \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda}{\expec_\bbP{\Lambda}}, \quad \Lambda \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda}< \infty.
     \end{equation}
     %
     Then $W^\Lambda_\tau \coloneqq \overline{W}_\tau + \int^\tau_0 \Psi_s \diff s$ is a $(\bbQ, \calG_\tau)$-Brownian motion with 
     %
     \begin{equation}
-        \Psi_\tau \coloneqq \expecbigg_\bbQ{K(T, \tau) \, \grad\log\rho_T(Z_T) + K(T, \tau)\, \grad\log \phi_T(Y_{T}) - \int^{T}_\tau K(u, \tau) \, \psi_u'(Y_u) \diff u \condBig \calG_\tau}.
+        \Psi_s \coloneqq \expecbigg_\bbQ{K(T, s) \, \bigl(\grad\log\rho_T(Z_T) + \grad\log \phi_T(Y_{T})\bigr) - \int^{T}_s K(u, s) \, \grad\psi_u(Y_u) \diff u \condBig \calG_s}.
     \end{equation}
     %
     Consequently, 
@@ -919,6 +923,77 @@ The formal result is as follows.
     See Appendix~\ref{app:proof-volterra-fk}. 
 \end{proof}
 
+The importance of the theorem above is that it establishes the exact posterior distribution with the Volterra diffusion model as the prior and the path potential $\Lambda$ as the likelihood. 
+The core difference compared to the standard Doob's $h$-transform is the additional memory term $\int^{T}_s K(u, s) \, \grad\psi_u(Y_u) \diff u$ which predicts the future path potential based on $\calG_s$. 
+Otherwise, by letting $\psi = 0$ recovers Corollary~\ref{corollary:doob}. 
+
+In practice, the conditional expectation $\Psi$ can hardly be solved in closed form, but it informs us how to form effective approximations to approximately sample from the posterior at inference time. 
+A straightforward approximation, is by applying Jensen so that
+%
+\begin{equation*}
+    \Psi_s \approx K(T, s) \bigl(\grad\log\rho_T(\expec{Z_T \cond \calG_s}) + \grad\log \phi_T(\expec{Y_{T} \cond \calG_s})\bigr) - \int^{T}_s K(u, s) \, \grad\psi_u(\expec{Y_u \cond \calG_s}) \diff u,
+\end{equation*}
+%
+where the expectations are taken on $\bbQ$. 
+This gives rise to the Volterra analogue to the classical DPS method~\citep{Chung2023diffusion}, where not only the Tweedie's prediction for end points is needed, but also a prediction for the future mean path of $Y$. 
+In the following section, we elaborate the computational take-on of the Feynman--Kac tilting.
+
+\subsubsection{SMC sampling of Feynman--Kac tilted Volterra diffusion model}
+\label{sec:smc-volterra}
+Sequential Monte Carlo (SMC) samplers are the natural technique to sample tilted diffusion models~\citep{Wu2023TDS, Zhao2024rsta}. 
+Compared to other common techniques such as DPS which are biased, SMC give statistical guarantees in large ensemble, and it exploits the sequential structure of diffusion models. 
+In this section, we develop computational methods to sample from the tilted Volterra diffusion model using SMC. 
+
+There are two challenges to apply an SMC sampler for Volterra diffusion models. 
+The first and foremost, is that the process $Y$ is non-Markov while SMC samplers demand Markov proposals. 
+The second and as in most SMC applications, is to construct good proposals for efficient sampling. 
+We begin by the simplest bootstrap version, and show how we can construct a Markov proposal for $Y$ to enable SMC sampling. 
+
+Recall Theorem~\ref{thm:rev} and Algorithm~\ref{algo:euler-volterra-lv1}:
+%
+\begin{equation}
+    \begin{split}
+        Z_{k} &= Z_{k-1} + s(Z_{k-1}, v_{k-1}) \, V_{N, k} - \sqrt{V_{N, k}}\,\epsilon_k, \quad \epsilon_k \sim \mathsf{N}(0, 1),\\
+        Y_{k} &= Y_0 + \sum_{j=1}^k s(Z_{j-1}, v_{j-1}) \, \sqrt{V_{k, j} \, V_{N, j}} -\sqrt{V_{k, j}} \, \epsilon_j \\
+        &= Z_0 + \sum_{j=1}^k \sqrt{V_{k, j} \, /\, V_{N, j}} \, (Z_j - Z_{j-1}),
+    \end{split}
+\end{equation}
+%
+where we again shorthand $Z_k$ as the discrete-time approximation to $Z_{\tau_k}$ for simplicity.  
+Indeed the recursion $(Z_{k-1}, Y_{k-1}) \mapsto (Z_{k}, Y_{k})$ is not Markov, however, the chain $Z_{k-1} \mapsto Z_k$ is, and the potential is a functional of the history of $Z$. 
+We can obtain the filtering posterior for $Z$ and then push forward to $Y$. 
+Based on this, define the Feynman--Kac model~\citep{ChopinBook2020} by
+%
+\begin{equation}
+    \bbQ_N(z_{0:N}) \propto \mu_0(z_0) \prod_{k=1}^N \mu_k(z_k \cond z_{k-1}) \, G_k(z_{0:k}),
+\end{equation}
+%
+where the initial $\mu_0$ is the distribution of $Y_0=Z_0$, and $\mu$ is the Markov proposal, and $G$ is the potential.
+This construction is different from conventional formulae, in the way that the potential depends on the path~\citep{DelMoral2004, Singhal2025} rather than two points (e.g., $G_k(z_k, z_{k-1})$).  
+To make the Feynman--Kac model steer to the actual target posterior model at discrete time
+%
+\begin{equation*}
+    \bbQ_N(u_{0:N}) \propto \mu_0(u_0) \prod_{k=1}^N \mathsf{N}(z_k \cond z_{k-1}) \times 
+    \begin{cases}
+        \exp(-\psi_k(Y_k) \, (\tau_k-\tau_{k-1})), & 1\leq k < N, \\
+        \exp(-\psi_N(Y_N) \, (\tau_N-\tau_{N-1}))\,\phi_N(Y_N), & k=N,
+    \end{cases}
+\end{equation*}
+%
+there is a degree of freedom to choose the pairs $\lbrace (\mu_k, G_k) \rbrace_{k=1}^N$, see, for examples, \citet{Wu2023TDS, Cardoso2024monte, Zhao2025B0SMC}. 
+The simplest bootstrap version chooses
+%
+\begin{equation}
+    \mu_k(z_k \cond z_{k-1}) = \mathsf{N}(z_k \cond z_{k-1}) = \mathsf{N}(z_k; z_{k-1} + s(Z_{k-1}, v_{k-1}) \, V_{N, k}, V_{N, k}),
+\end{equation}
+%
+and $G_k$ as above. 
+The resulting method is shown in Algorithm~\ref{algo:fk-bootstrap}. 
+However, the bootstrap construction often suffers from particle degeneracy problem, which can be even worse here since the potential depends on the entire path. 
+We refer the readers to Appendix~\ref{app:fk-computation} for better approximations of $\Psi$, especially the one resembling the classical DPS method~\citep{Chung2023diffusion, Wu2023TDS}. 
+
+In terms of computational cost, the Volterra diffusion model with path tilting is the same as that of standard diffusion models, since they share the same number of score evaluations. 
+However, the Volterra Feynman--Kac tilting will incur a memory cost of $O(N)$ which cannot be avoided based on construction. 
 
 \section{Experiments}
 \label{sec:experiments}
@@ -940,10 +1015,7 @@ A natural question to ask is why the fractional noise is needed for generative m
 
 % Acknowledgements and Disclosure of Funding should go at the end, before appendices and references
 
-\acks{All acknowledgements go at the end of the paper before appendices and references.
-Moreover, you are required to declare funding (financial activities supporting the
-submitted work) and competing interests (related financial activities outside the submitted work).
-More information about this disclosure can be found on the JMLR website.}
+\acks{Computational resources were provided by the National Academic Infrastructure for Supercomputing in Sweden (NAISS), funded by the Swedish Research Council.}
 
 % Manual newpage inserted to improve layout of sample file - not
 % needed in general before appendices/bibliography.
@@ -1218,6 +1290,130 @@ Then we have the following result.
 
 \subsection{Euler--Volterra level 2}
 \label{app:euler-volterra-lv2}
+The Euler--Volterra method developed in Section~\ref{sec:integrators} leverages the exact computation of the predictive variance $V$ in Equation~\eqref{equ:arbitrary-pred-variance}. 
+As a consequence, the simulation for the path of $Z$ is almost exact apart from the score freezing error. 
+However, the Volterra path of $Y$ has an additional error due to the Cauchy approximation introduced in order to use $V$. 
+The level 2 construction aims to eliminate this error by leveraging the predictive covariance
+%
+\begin{equation}
+    C_{i,k,j} \coloneqq \int_{\tau_{j-1}}^{\tau_j}K(\tau_i, s) \, K(\tau_k, s)  \diff s, \quad j \leq i, \quad j \leq k.
+\end{equation}
+%
+with an important relation to the variance:
+%
+\begin{equation}
+    C_{i,k,j} = V_{i, j} = \int_{\tau_{j-1}}^{\tau_j} K(\tau_i, s)^2 \diff s, \quad i=k.
+\end{equation}
+%
+Immediately, we can approximate the drift part
+%
+\begin{equation}
+    \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, u) \, K(T, u) \, \grad\log\rho_u(Z_u) \diff u \approx C_{i,N, j}\,\grad\log\rho_{\tau_{j-1}}(Z_{\tau_{j-1}}). 
+\end{equation}
+%
+The non-trivial part is using $C$ to jointly simulate the driving noises of $Z$ and $Y$ which are coupled by the same Brownian motion.
+There are two take-on of the problem. 
+First, write their driving noises in Theorem~\ref{thm:rev} at the time partition by
+%
+\begin{equation*}
+    \begin{split}
+        \calY_{\tau_i} &= \int_0^{\tau_i} K(\tau_i, s)\diff W_s= \sum_{j=1}^i \int^{\tau_j}_{\tau_{j-1}} K(\tau_i, s)\diff W_s \eqqcolon \sum_{j=1}^i A_{i, j}, \\
+        \calZ_{\tau_i} &= \sum_{j=1}^i K(T, s) \diff W_s \eqqcolon \sum_{j=1}^i F_j = \sum_{j=1}^i A_{N, j},
+    \end{split}
+\end{equation*}
+%
+where $A$ and $F$ are jointly Gaussian distributed. 
+If we write
+%
+\begin{equation*}
+    \begin{split}
+        Y_{\tau_1} &= A_{1,1}, \\
+        Y_{\tau_2} &= A_{2,1} + A_{2, 2}, \\
+        Y_{\tau_3} &= A_{3,1} + A_{3, 2} + A_{3, 3}, \\
+        &\vdots
+    \end{split}
+\end{equation*}
+%
+then it is clear all the elements in a row are uncorrelated while all elements in a column are correlated.
+As an example, $\lbrace A_{1,1}, A_{2, 1}, A_{3,1},\ldots \rbrace$ are correlated as they share the same Brownian increments. 
+Moreover, their covariance is 
+%
+\begin{equation*}
+    \cov{A_{i, j}, A_{k, j}} = C_{i, k, j}.
+\end{equation*}
+%
+If $C$ is available, it is then possible to compute matrices
+%
+\begin{equation*}
+    \Theta_j = 
+    \begin{bmatrix}
+        C_{j, j, j} & C_{j, j+1, j} & \cdots & C_{j, N, j} \\
+        C_{j+1, j, j} & C_{j+1, j+1, j} & \cdots & C_{j+1, N, j} \\
+        \vdots & &\ddots &\vdots \\
+        C_{N, j, j} & C_{N, j+1, j} & \cdots & C_{N, N, j}
+    \end{bmatrix},
+    \quad j=1,2,\ldots, N,
+\end{equation*}
+%
+and the algorithm for simulating the noise paths $\lbrace (\calY_{\tau_i}, \calZ_{\tau_i})\rbrace_{i=1}^N$ is as follows.
+\begin{enumerate}
+    \item Simulate i.i.d $\lbrace \epsilon_{i,j} \rbrace_{i,j=1}^N \sim \mathsf{N}(0, 1)$. 
+    \item For $j=1,2,\ldots, N$, pre-compute $\Theta_1, \Theta_2, \ldots, \Theta_N$, and their Cholesky $L_1, L_2, \ldots, L_N$. 
+    Compute vectors $A_{j:N, j} = L_j \, \epsilon_{j:N, j}$ and store them in a triangular matrix.
+    \item Compute $Z_{\tau_i} = \sum_{j=1}^i A_{N, j}$ and $Y_{\tau_i} = \sum_{j=1}^i A_{i, j}$ for any $i = 1,2,\ldots, N$.
+\end{enumerate}
+
+However, this approach is algebraically expensive due to multiple Cholesky decompositions, although they are at the pre-computation step and are far less expensive than neural network evaluations. 
+A more computationally faster approach, is to directly draw a Gaussian process path jointly. 
+Specifically, the aim is to draw a Gaussian vector
+%
+\begin{equation*}
+    (F_1, F_2, \ldots, F_N, Y_{\tau_1}, Y_{\tau_2}, \ldots, Y_{\tau_{N-1}}),
+\end{equation*}
+%
+where $Y_{\tau_N}$ is intentionally excluded as it is completely determined by $Y_{\tau_N} = Z_{\tau_N} = \sum_{j=1}^N F_j$ which will cause singularity. 
+To sample the Gaussian vector above, its covariance matrix can be explicitly computed by
+%
+\begin{equation}
+    \begin{split}
+        \cov{B_i, B_j} &= 
+        \begin{cases}
+            C_{N, N, j} = V_{N, j}, & i=j, \\
+            0, & i\neq j,
+        \end{cases}\quad
+        \cov{Y_{\tau_i}, B_j} = 
+        \begin{cases}
+            C_{i, N, j}, & j\leq i, \\
+            0 & j > i,
+        \end{cases}\\
+        \cov{Y_{\tau_i}, Y_{\tau_k}} &= \sum_{j=1}^{\min(i, k)} C_{i,k,j}.
+        \label{equ:euler-volterra-lv2-cov}
+    \end{split}
+\end{equation}
+%
+The resulting Euler--Volterra level 2 is shown in Algorithm~\ref{algo:euler-volterra-lv2}.
+
+\begin{algorithm2e}[t!]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, and time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
+    \KwOutputs{The generative approximate sample path $Y_{0}, Y_{1}, \ldots, Y_{N}$}
+    Pre-compute the covariance matrix $\Sigma$ of $(F_1, \ldots, F_N, \calY_{1}, \ldots, \calY_{N-1})$ in Equation~\eqref{equ:euler-volterra-lv2-cov}\;
+    $Z_0 \gets Y_0 \sim \int \mathsf{N}(x_0, T^{2 \, H}) \diff \pi(x_0)$ \;
+    $(F_1, \ldots, F_N, \calY_{1}, \ldots, \calY_{N-1}) \sim \mathsf{N}(0, \Sigma)$\;
+    $\calY_N \gets \sum_{j=1}^N F_j$\;
+    \For{$k=1, 2, \ldots, N$}{%
+        $Z_{k} \gets Z_{k-1} + s(Z_{k-1}, v_{k-1}) \, C_{N, N, k} - F_k$\;
+        $Y_{k} \gets Y_0 + \sum_{j=1}^k s(Z_{j-1}, v_{j-1}) \, C_{k, N, j} - \calY_k$
+    }
+    \caption{Euler--Volterra (level 2) for the fractional reversal in Theorem~\ref{thm:rev}}
+    \label{algo:euler-volterra-lv2}
+\end{algorithm2e}
+
+
+However, the level 2 algorithm relies on the fact that the predictive covariance $C$ can be computed in closed form or at least approximated up to machine precision. 
+In practice, $C$ can be approximated by quadrature method if the Volterra kernel $K$ supports pointwise evaluation.
+This may cause numerical problems due the positive definiteness of the covariance matrix approximation, but we leave it for future investigation. 
 
 \subsection{Proof of Proposition~\ref{prop:scheduler-compare}}
 \label{app:proof-scheduler-compare}
@@ -1333,6 +1529,21 @@ The region $(T\,/\,N)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}$
 \section{Feynman--Kac tilting}
 \label{app:feynman-kac}
 
+\begin{lemma}[Fisher identity]
+    \label{lemma:fisher}
+    Let $X$ and $R$ be two independent random variables with densities $p_X$ and $p_Z$ under measure $\bbP$, respectively. 
+    Define $Z = X + R$ with density $p_Z$, and a potential $\Lambda > 0$ with $\expec_\bbP{\Lambda \cond X, R} = \phi(X)\,f(R)$. 
+    Define change of measure $\diff\bbQ\,/\diff\bbP \propto \Lambda$, then
+    %
+    \begin{equation}
+        \grad_z\log\bigl(p_z(z) \expec_\bbP{\Lambda \cond Z=z}\bigr) = \expec_\bbQ{\grad\log p_X(X) + \grad\log\phi(X) \cond Z=z}.
+    \end{equation}
+    %
+\end{lemma}
+\begin{proof}
+    The lemma is exactly an application of the classical Fisher's score identity, where one can compute the likelihood score with a posterior expectation. 
+\end{proof}
+
 \begin{lemma}[Isserli--Stein]
     \label{lemma:stein}
     Let $\xi, Y_1, Y_2, \ldots, Y_n \in\R^d$ be jointly Gaussian distributed and $\expec{\xi} = 0$. 
@@ -1343,16 +1554,17 @@ The region $(T\,/\,N)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}$
     \end{equation}
     %
 \end{lemma}
-The lemma above is a special case of the celebrated integration-by-part formula for Gaussian path, see, \citet[][Lemma 1.2.1]{Nualart2006} and~\citep[see][for the fractional setting specifically]{Decreusefond1999}.
+The Stein's lemma above is a special case of the celebrated integration-by-part formula for Gaussian path, see, \citet[][Lemma 1.2.1]{Nualart2006} and~\citep[see][for the fractional setting specifically]{Decreusefond1999}.
 But to avoid infinite-dimensional analysis and Malliavin calculus, we intentionally used this discrete version. 
 This lemma has also been stated and proved in~\citet[][Lemma 7.2.4]{Vershynin2026}. 
 
 \subsection{Proof of Theorem~\ref{thm:volterra-fk}}
 \label{app:proof-volterra-fk}
+\begin{proof}
 Recall the theorem setup. 
 %
 \begin{equation*}
-    \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda_T}{\expec_\bbP{\Lambda_T}}, \quad \Lambda_T \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda_T}< \infty.
+    \radonnikodym{\bbQ}{\bbP}\Big|_{\calG_T} \coloneqq \frac{\Lambda}{\expec_\bbP{\Lambda}}, \quad \Lambda \coloneqq \exp\biggl(-\int^T_0 \psi_s(Y_s) \diff s\biggr)\,\phi_T(Y_T), \quad \expec{\Lambda}< \infty.
 \end{equation*}
 %
 \begin{equation*}
@@ -1385,15 +1597,16 @@ Recall $Y_0 = X_0 + \overline{B}_T$, so $\xi$ is independent of $\calG_\tau \vee
 Using $\xi$ gives
 %
 \begin{equation}
-    \expecbig_\bbP{(W^\Lambda_{\tau+\Delta} - W^\Lambda_\tau)\,\Lambda \, A} = \expec{\xi \, \Lambda \, A} + \int_\tau^{\tau+\Delta}K(T,s)\diff s \, v_T^{-1} \expec{R_T \, \Lambda \, A}.
+    \expecbig_\bbP{(\overline{W}_{\tau+\Delta} - \overline{W}_\tau)\,\Lambda \, A} = \expec{\xi \, \Lambda \, A} + \int_\tau^{\tau+\Delta}K(T,s)\diff s \, v_T^{-1} \expec{R_T \, \Lambda \, A}.
+    \label{equ:app-fk-proof-martingale-goal}
 \end{equation}
 %
 For the first term above, now recall that $\Lambda$ is a functional $Y_{[0:T]} \mapsto F(Y_{[0:T]})$, and that $D$ is an arbitrary $\calG_\tau$-measurable. 
 We can reparametrise $\Lambda$ in a way that it becomes a non-linear functional in some Gaussian random variables jointly distributed with $\xi$, then apply Stein's lemma on $F$. 
-To do this with finite-dimensional calculus, choose time partition $\calP_n \coloneqq \lbrace 0 =u_0 < u_1 < \cdots < u_N=T\rbrace$ and define
+To do this with finite-dimensional calculus, choose time partition $\calP_n \coloneqq \lbrace 0 =u_0 < u_1 < \cdots < u_n=T\rbrace$ and define
 %
 \begin{equation}
-    \lambda_n(y_1, y_2, \ldots, y_n) \coloneqq \exp\Bigl(-\sum_{i=1}^n \psi_{u_i}(y_i)\,\delta_i\Bigr) \, \phi_{u_N}(y_n), \quad \delta_i = u_i - u_{i-1}. 
+    \Lambda_n(y_1, y_2, \ldots, y_n) \coloneqq \exp\Bigl(-\sum_{i=1}^n \psi_{u_i}(y_i)\,\delta_i\Bigr) \, \phi_{u_n}(y_n), \quad \delta_i = u_i - u_{i-1}. 
 \end{equation}
 %
 Recall again that $Y_u = Y_0 - \overline{B}_u = X_0 + M_u + R_u - \overline{B}_u$. 
@@ -1401,10 +1614,190 @@ The reparametrisation that makes Stein's lemma applicable on  $\expec{\xi \, \La
 By Stein's lemma~\ref{lemma:stein} we have
 %
 \begin{equation}
-    \expecbig{\xi \, \Lambda_n(Y_{u_1}, Y_{u_2}, \ldots, Y_{u_n}) \cond \calH_\tau} = 
+    \expecbig{\xi \, \Lambda_n(Y_{u_1}, Y_{u_2}, \ldots, Y_{u_n}) \cond \calH_\tau} = \sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH_\tau} \expec{\grad_i\Lambda_n(Y_{u_1}, Y_{u_2}, \ldots, Y_{u_n}) \cond \calH_\tau}.
 \end{equation}
 %
+Now to tackle the $\cov{\xi, Y_{u_i} \cond \calH_\tau}$ part above, note that 
+%
+\begin{equation}
+    \begin{split}
+        Y_u - \expec{Y_u \cond \calH_\tau} &= -\overline{B}_u + \expec{\overline{B}_u \cond \calH_\tau} = -\overline{B}_u + \expec{\overline{B}_u \cond \calF_\tau \vee \sigma(R_\tau)} \\
+        &=-\int^u_0 K(u, s) \diff \overline{W}_s + \int^\tau_0 K(u, s)\diff \overline{W}_s + \expecBig{\int^u_\tau K(u, s) \diff \overline{W}_s \condbig R_\tau}
+    \end{split}
+\end{equation}
+%
+is a Gaussian random variable jointly distributed with $\xi$. 
+It is further independent of $R_\tau$ since $\covbig{Y_u - \expec{Y_u \cond \calH_\tau}, R_\tau} = 0$. 
+Therefore,
+%
+\begin{equation}
+    \begin{split}
+        \cov{\xi, Y_{u} \cond \calH_\tau} &= \expecbig{\xi \, (Y_u - \expec{Y_u \cond \calH_\tau}) \cond \calH_\tau} = \expecbig{\xi \, (Y_u - \expec{Y_u \cond \calH_\tau})} \\
+        &=\expec{\xi \, Y_u} = \cov{\xi, Y_u} = \cov{\xi, Y_0 - \overline{B}_u} = -\cov{\xi, \overline{B}_u} \\
+        &= 
+        \begin{cases}
+            0, & u \leq \tau, \\
+            -\int^{\min(u, \tau+\Delta)}_\tau K(u, s) \diff s, & u > \tau.
+        \end{cases}
+    \end{split}
+\end{equation}
+%
+Now by combining the gradient part
+%
+\begin{equation}
+    \grad_i \Lambda_n = 
+    \begin{cases}
+        -\Lambda_n \,\grad \psi_{u_i}(y_i) \, \delta_i, & i\neq n, \\
+        -\Lambda_n \,\grad \psi_{u_i}(y_i) \, \delta_i + \Lambda_n \grad\log\phi(y_n), &i=n,
+    \end{cases}
+\end{equation}
+%
+which we shorthand $\Lambda_n = \Lambda_n(Y_{u_1}, Y_{u_2}, \ldots, Y_{u_n})$ for simplicity, 
+we then have 
+%
+\begin{equation}
+    \begin{split}
+        \lim_{\abs{\calP_n}\to0}\expecbig{\expec{\xi \, \Lambda_n \cond \calH_\tau} \, A} &= \lim_{\abs{\calP_n}\to0}\expecBigg{\sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH_\tau} \expec{\grad_i \Lambda_n \, A\cond \calH_\tau}} \\
+        &=\lim_{\abs{\calP_n}\to0}\expecBigg{\expecbigg{\sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH_\tau} \, \grad_i\Lambda_n \, A \condBig \calH_\tau}} \\
+        &= \lim_{\abs{\calP_n}\to0}\expecbigg{\sum_{i=1}^n \cov{\xi, Y_{u_i} \cond \calH_\tau} \, \grad_i\Lambda_n \, A}.
+    \end{split}
+\end{equation}
+%
+Now due to the assumptions on $(\psi, \phi)$ we can apply DCT and get 
 
+%
+\begin{equation}
+    \begin{split}
+        &\lim_{\abs{\calP_n}\to0}\expecbig{\expec{\xi \, \Lambda_n \cond \calH_\tau} \, A}\\
+        &= \expecbigg{A\cov{\xi, Y_T \cond \calH} \, \Lambda\, \grad\log\phi(Y_{T}) - A\int_0^{T} \cov{\xi, Y_u \cond \calH} \, \Lambda \, \grad \psi_u(Y_u) \diff u} \\
+        &= \expecbigg{-A \int^{\tau+\Delta}_\tau K(T, s)\diff s \,\Lambda \, \grad\log\phi(Y_{T}) \\
+            &\qquad+ A \int_\tau^{T} \int_\tau^{\min(u, \tau+\Delta)} K(u, s)\diff s \, \Lambda \,\grad \psi_u(Y_u) \diff u} \\
+    \end{split}
+\end{equation}
+%
+For the last integral above, we need to re-organise it to $\int_\tau^{\tau+\Delta}$ which we obtain by
+%
+\begin{equation*}
+    \begin{split}
+        &\int_\tau^{T} \int_\tau^{\min(u, \tau+\Delta)} K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s\diff u \\
+        &= \int_\tau^{\tau+\Delta} \int_\tau^{u} K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s\diff u + \int_{\tau+\Delta}^{T} \int_\tau^{\tau+\Delta} K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s\diff u \\
+        &=\int_\tau^{\tau+\Delta} \int_\tau^{\tau+\Delta} K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \,\indicator_u(s)\diff s\diff u + \int_\tau^{\tau+\Delta} \int_{\tau+\Delta}^{T}  K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s\diff u \\
+        &= \int_\tau^{\tau+\Delta} \int_s^{\tau+\Delta} K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \,\indicator_u(s)\diff s\diff u + \int_\tau^{\tau+\Delta} \int_{\tau+\Delta}^{T}  K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s\diff u \\
+        &= \int_\tau^{\tau+\Delta} \int^T_s K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s \diff u
+    \end{split}
+\end{equation*}
+%
+Combining the results so far we arrive at 
+%
+\begin{equation*}
+    \expec{\xi\,\Lambda \, A} = \expecbigg{-A \, \Lambda \, \grad\log\phi(Y_{T})\int^{\tau+\Delta}_\tau K(T, s)\diff s  + A \int_\tau^{\tau+\Delta} \int^T_s K(u, s) \, \Lambda \,\grad \psi_u(Y_u) \diff s \diff u}.
+\end{equation*}
+%
+For the second term in Equation~\eqref{equ:app-fk-proof-martingale-goal}, it is immediately obtained via Tweedie's formula as in Equation~\eqref{equ:g-z-tweedie}:
+%
+\begin{equation*}
+    \expec{R_T \, \Lambda \, A} = \expecbig{\expec{R_T \cond G_T} \, \Lambda \, A} = \expec{-v_T \,\grad\log\rho_T(Z_T) \, \Lambda \, A}.
+\end{equation*}
+%
+Therefore,
+%
+\begin{equation*}
+    \expecbig_\bbP{(\overline{W}_{\tau+\Delta} - \overline{W}_\tau)\,\Lambda \, A} = \expec{\xi \, \Lambda \, A} + \int_\tau^{\tau+\Delta}K(T,s)\diff s \, v_T^{-1} \expec{R_T \, \Lambda \, A} = \expec{\Lambda \, A\, \overline{\Psi}}
+\end{equation*}
+%
+with 
+%
+\begin{equation*}
+    \begin{split}
+        \overline{\Psi} &= -(\grad\log\phi(Y_T) + \grad\log\rho_T(Z_T))\int^{\tau+\Delta}_\tau K(T, s)\diff s + \int_\tau^{\tau+\Delta} \int^T_s K(u, s) \,\grad \psi_u(Y_u) \diff s \diff u
+    \end{split}
+\end{equation*}
+%
+By change-of-measure, 
+%
+\begin{equation*}
+    \begin{split}
+        \expecbig_\bbQ{(\overline{W}_{\tau+\Delta} - \overline{W}_\tau) \, A} &= \frac{\expecbig_\bbP{(\overline{W}_{\tau+\Delta} - \overline{W}_\tau) \, \Lambda \, A}}{\expec_\bbP{\Lambda}} = \expec_\bbQ{A \, \overline{\Psi}} \\
+        &= \expecbigg{A\,\int_\tau^{\tau+\Delta}-\Psi_u \diff u},
+    \end{split}
+\end{equation*}
+%
+and hence
+%
+\begin{equation*}
+    \expecbig_\bbQ{(W^\Lambda_{\tau+\Delta} - W^\Lambda_\tau) \, A} = 0
+\end{equation*}
+%
+for all bounded $\calG_\tau$-measurable $A$, hence $\expecbig_\bbQ{W^\Lambda_{\tau+\Delta} \cond \calG_\tau} = W_\tau^\bbQ$ which is a $(\bbQ, \calG_\tau)$-martingale. 
+It is easy to check that the drift $\int^\tau_0 \Psi_s \diff s$ has finite variation under the potential functions' assumptions, thus $W^\bbQ_\tau$ is of quadratic variation $\tau$. 
+Finally, $\bbQ$ is a $(\bbQ, \calG_\tau)$-Brownian motion by L\'{e}vy characterisation. 
+Substituting the change-of-Brownian back to the identity $Y_\tau = Y_0 - \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ and $Z_\tau = Y_0 - \int^\tau_0 K(T, s) \diff \overline{W}_s$ arrives at the results.
+\end{proof}
+
+\subsection{Computations for Feynman--Kac tilted Volterra diffusion models}
+\label{app:fk-computation}
+The bootstrap version of SMC for simulating Theorem~\ref{thm:volterra-fk} is given in Algorithm~\ref{algo:fk-bootstrap}. 
+
+\begin{algorithm2e}[t!]
+    \SetAlgoLined
+    \DontPrintSemicolon
+    \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$, number of samples $J$}
+    \KwOutputs{Weighted paths $\lbrace (w^j_N, Y_0^j, Y_1^j, \ldots, Y_N^j) \rbrace_{j=1}^J$}
+    Pre-compute a triangular matrix $\lbrace V_{i, j}\colon i=1,2,\ldots,N, j=1,2,\ldots, i \rbrace $\;
+    $Z_0^j \sim \int \mathsf{N}(x_0, T^{2 \, H}) \diff \pi(x_0)$ \tcp*{For $j=1,2,\ldots, J$}
+    $w_0^j \gets 1 \, / \, J$ \tcp*{For $j=1,2,\ldots, J$}
+    \For{$k=1, 2, \ldots, N$}{%
+        Resample $\{ (w_{k-1}^j, Z_{0:k-1}^j) \}_{j=1}^J$ if needed \;
+        $Z_{k}^j \sim \mathsf{N}(Z_{k-1}^j + s(Z_{k-1}^j, v_{k-1}) \, V_{N, k}, V_{N, k})$ \tcp*{For $j=1,2,\ldots, J$}
+        $Y_k^j \gets Z_0^j + \sum_{i=1}^k \sqrt{V_{k, i} \, /\, V_{N, i}} \, (Z_i^j - Z_{i-1}^j)$ \tcp*{For $j=1,2,\ldots, J$}
+        \eIf{$k=N$}{%
+            $\overline{w}_k^j \gets w_{k-1}^j \exp(-\psi_k(Y_k^j) \, (\tau_k-\tau_{k-1}))\,\phi_N(Y_N^j)$\tcp*{For $j=1,2,\ldots, J$}
+        }{%
+            $\overline{w}_k^j \gets w_{k-1}^j \exp(-\psi_k(Y_k^j) \, (\tau_k-\tau_{k-1}))$\tcp*{For $j=1,2,\ldots, J$}
+        }
+        $w^j_k \gets \overline{w}_k^j \, / \sum_{i=1}^J \overline{w}_k^i$ \tcp*{For $j=1,2,\ldots, J$}
+    }
+    \caption{Bootstrap SMC for sampling the Feynman--Kac tilt in Theorem~\ref{thm:volterra-fk}}
+    \label{algo:fk-bootstrap}
+\end{algorithm2e}
+
+To enable better proposal other than using the prior diffusion, we need to approximate $\Psi$ in Theorem~\ref{thm:volterra-fk} more properly.
+Recall
+%
+\begin{equation*}
+    \Psi_s \coloneqq \expecbigg_\bbQ{K(T, s) \, \bigl(\grad\log\rho_T(Z_T) + \grad\log \phi_T(Y_{T})\bigr) - \int^{T}_s K(u, s) \, \grad\psi_u(Y_u) \diff u \condBig \calG_s}.
+\end{equation*}
+%
+There are a few ways to approximate the conditional expectation above. 
+The first and most obvious, is by applying Jensen
+%
+\begin{equation*}
+    \Psi_s \approx K(T, s) \bigl(\grad\log\rho_T(\expec{Z_T \cond \calG_s}) + \grad\log \phi_T(\expec{Y_{T} \cond \calG_s})\bigr) - \int^{T}_s K(u, s) \, \grad\psi_u(\expec{Y_u \cond \calG_s}) \diff u,
+\end{equation*}
+%
+where the conditional expectations above are under $\bbQ$. 
+This asks to predict for the future $(Z, Y)$ mean trajectories based on the information up to $\calG_s$. 
+However, the expectations under $\bbQ$ are not tractable. 
+It is possible to further approximate them with, for instance, $\expec_\bbQ{Z_T \cond \calG_s} \approx \expec_\bbP{Z_T \cond \calG_s}$, but the approximation error can be especially large at $s \ll T$. 
+Moreover, the approximations above ignore the gradients through the conditional expectation unlike what DPS approximation~\citep{Chung2023diffusion} does. 
+Although some applications suggest that this neglect is sometimes acceptable~\citep{Ye2024}, they need to be carefully compensated at a tuned guidance strength. 
+An approximation closer to the DPS framework is given as follows.
+%
+\begin{equation}
+    \begin{split}
+        \Psi_s &= K(T, s) \expec_\bbQ{\grad\log\rho_T(Z_T) + \grad\log \phi_T(Y_{T}) \cond \calG_s} - \int_s^T K(u, s)\expec_\bbQ{\grad\psi_u(Y_u) \cond \calG_s} \diff u \\
+        &= K(T, s) \bigl( \grad\log\rho_s(Z_s) + \grad_{z_s} \log \expec_\bbP{\Lambda \cond \calG_s} \bigr) - \int_s^T K(u, s)\expec_\bbQ{\grad\psi_u(Y_u) \cond \calG_s} \diff u \\
+        &\approx K(T, s) \bigl( \grad\log\rho_s(Z_s) + \grad_{z_s}\log\phi_T(\expec_\bbP{Y_T \cond \calG_s}) - \int_s^T \grad_{z_s}\psi_u(\expec_\bbP{Y_u \cond \calG_s})\diff u \bigr) \\ 
+        &\quad -\int_s^T K(u, s)\grad\psi_u(\expec_\bbP{Y_u \cond \calG_s}) \diff u
+    \end{split}
+\end{equation}
+%
+where the second line above is obtained via Fisher's identity in Lemma~\ref{lemma:fisher}:
+%
+\begin{equation}
+    \grad_{z_s} \log \bigl( \rho_s(Z_s) \expec_\bbP{\Lambda \cond \calG_s} \bigr) = \expec_\bbQ{\grad\log\rho_T(Z_T) + \grad\log\phi_T(Y_T) \cond \calG_s}.
+\end{equation}
+%
 
 \section{Declaration of AI usage}
 
