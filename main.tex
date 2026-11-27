@@ -88,8 +88,8 @@
 \begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
 We develop a new time reversal theory for generative diffusion models driven by Gaussian Volterra noising processes, including fractional Brownian motion of arbitrary Hurst index. 
 In contrast to prior establishments, our time reversal is exact and is in closed form. 
-We show that in continuous-time any (unconditional) Volterra diffusion model can be completely described by a standard diffusion model with time transformation and memory integration. 
-Moreover, we show the conditional versions of the time reversal also in closed form, in the sense of Doob's transform and Feynman--Kac path potentials, enabling inference-time posterior sampling applications. 
+We show that any (unconditional) Volterra diffusion model in continuous-time is completely described by a standard diffusion model with time transformation and memory integration. 
+Moreover, we show the conditional versions of the time reversal also in closed form, in the sense of Doob's transform and Feynman--Kac path potentials, enabling inference-time posterior sampling applications with awareness in path memory. 
 \end{abstract}
 
 \begin{keywords}
@@ -484,7 +484,7 @@ See Figure~\ref{fig:sample-paths-demo} for an illustration.
     \centering
     \includegraphics[width=.99\linewidth]{figs/path_samples}
     \caption{Sample paths from a Volterra diffusion model with Molchan--Golosov kernel at different Hurst $H$ and $T=4$. 
-    Contour plot represents a target distribution $\pi$. 
+    Contour plot represents a target distribution $\pi$, and all trajectories start from the origin. 
     Note how $Z$ and $Y$ trajectories are pinned equally at initial and terminal times (red cross) from Theorem~\ref{thm:rev}, and how the kernel $K$ changes the transportation cost reflected by the path regularity.}
     \label{fig:sample-paths-demo}
 \end{figure}
@@ -729,7 +729,7 @@ Similarly, \citet[][Thm. 2.2]{Chen2023bound} and~\citet{Hurault2026} also show q
 However, the technical conditions in these results do not generalise to the Volterra reversal and our specific Algorithm~\ref{algo:euler-volterra-lv1}. % need to triple check here, did't have much time to read in details.
 As such, in this section, we aim to explicitly identify cases where the Volterra scheduler is guaranteed to be better than commonly used schedulers under the Euler--Volterra integrator. 
 
-\paragraph{Settings} In this section only, we consider a data distribution $\pi = \mathsf{N}(m, \gamma)$ similar to~\citet{Sabour2024, Pierret2025} in order to obtain analytical and conclusive results. 
+\paragraph{Settings} In this section only, we consider a data distribution $\pi = \mathsf{N}(m, \gamma)$ with $\gamma>0$ similar to~\citet{Sabour2024, Pierret2025} in order to obtain analytical and conclusive results. 
 To compare various noise schedulers, we take on the EDM framework~\citep{Karras2022}, since different noise schedulers essentially define different time transformations.
 We can then unify different diffusion models sampled by Algorithm~\ref{algo:euler-volterra-lv1} as 
 %
@@ -796,15 +796,19 @@ See Figure~\ref{fig:volterra-vs-other-schedulers} for examples and in-depth illu
     \caption{Comparison to four commonly used noise schedulers and the corresponding admissible region in Equation~\eqref{equ:fractional-better-regime}, see Appendix~\ref{app:admissible-region-plot-details} for details. 
     We see that the admissible region (grey) where the Volterra diffusion model is better is non-empty when compared to popular schedulers, and the region expands as the target variance $\gamma\to0$ (diagonal filled). 
     Moreover, the Volterra model is especially better at coarse time grid $T\,/\,N$, and the rough regime $H<1\,/\,2$ can be helpful there. 
-    At fine grid, the rough regime does not improve in general. 
-    At a fixed grid $T\,/\,N$, increasing $H$ generally improve, but the extent can also plateau.}
+    At fine grid, the rough regime does not improve in general. }
     \label{fig:volterra-vs-other-schedulers}
 \end{figure}
 
-As a final remark, for the setting considered here, there exists an optimal scheduler that minimises the actual error in Equation~\eqref{equ:app-integrator-error}, and the scheduler defined by the Volterra diffusion model is unlikely the optimal one.
-However, the setting here is specific to a target distribution, a diffusion model construction, and an integrator choice. 
+As a remark, for the setting considered here, there exists an optimal scheduler that minimises the actual error in Equation~\eqref{equ:app-integrator-error}, and the scheduler defined by the Volterra diffusion model is unlikely the optimal one.
+However, the optimality is specific to a target distribution, a diffusion model construction, and an integrator choice. 
 Moreover, the advantage condition of the Volterra diffusion model in Equation~\eqref{equ:fractional-better-regime} is only a sufficient one. 
-For general situations the optimal scheduler is hard to obtain, and whether or not the Volterra diffusion model is useful can only be justified empirically or estimated in practice.
+For general situations the optimal scheduler is hard to obtain, since this is an optimisation problem in function space. 
+Whether or not the Volterra diffusion model is useful can only be justified empirically or estimated from data as follows. 
+
+As suggested by Proposition~\ref{prop:scheduler-compare} and the error in Equation~\eqref{equ:app-integrator-error}, there is an optimal Volterra parameter setting minimising the error. 
+In practice, the choice of the Volterra parameter, such as $H$ for fBM, should be optimised from data~\citep{Benita2025}. 
+With a fixed integrator, time partition, and Gaussian approximation to the data distribution $\pi$, one can obtain $\widetilde{H}^* = \argmin_{H} \abs{\widehat{\gamma}_N - \gamma}$ via numerical optimisation and in a similar way for multivariate cases and other data approximations. 
 
 \section{Conditional Volterra diffusion models}
 \label{sec:cond}
@@ -1446,6 +1450,7 @@ This may cause numerical problems due the positive definiteness of the covarianc
 
 \subsection{Proof of Proposition~\ref{prop:scheduler-compare}}
 \label{app:proof-scheduler-compare}
+\begin{proof}
 Write the marginal variance of the algorithm by $\widehat{\gamma}^\eta_k = \varr{\widehat{Z}_k^\eta}$. 
 Then thanks to the linear Gaussian update of Equation~\eqref{label:num-analysis-z} we have
 %
@@ -1554,6 +1559,10 @@ In Figure~\ref{fig:volterra-vs-other-schedulers}, we have compared to four commo
     \item Geometric $g_t = \iota_{\min} \, (\iota_{\max} \,/\, \iota_{\min})^{t} \, \sqrt{2 \log (\iota_{\max} \,/\, \iota_{\min})}$ with $\iota_{\min} = 0.01$ and $\iota_{\max} = 50$~\citep[][Eq. 30]{Song2021scorebased}, giving $v^g_\tau = \iota_{\min}^2 \, (\iota_{\max} \,/\, \iota_{\min})^{2 \, (T-\tau)} - \iota_{\min}^2$, hence $v^g_{N-1} = \iota_{\min}^2 \, (\iota_{\max} \,/\, \iota_{\min})^{2 \, T \,/\,N} - \iota_{\min}^2$.
 \end{itemize}
 The region $(T\,/\,N)^{2\,H} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1}$ is then computable as a function of $(T\,/\,N, H)$.
+\end{proof}
+
+For multivariate Gaussian target the error can be similarly derived. 
+We refers the readers to, for instance, \citet{Hurault2026, Benita2025} for inspiration.
 
 \section{Feynman--Kac tilting}
 \label{app:feynman-kac}
@@ -1831,16 +1840,16 @@ where the second line above is obtained via Fisher's identity in Lemma~\ref{lemm
 
 \section{Declaration of AI usage}
 The idea and the development of the main results are independent of generative AI. 
-More specifically, AI models have not been involved in producing the first technical note and the first draft, and we have made these two publicly available at \url{xxx}. 
+More specifically, AI models have not been involved in producing the first technical note and the first draft, and we have made these two documents publicly available at \url{xxx}. 
 We also declare that AI models have not been incorporated at all to even revise the language of the paper, as we all know, current AI models do not speak understandable English. 
 All texts are human written.
 
 The part that we incorporated AI models are as follows. 
 After the first draft has been made, we have instructed xx to hard reject the paper as a reviewer, and we then revised the draft based on the feedback. 
 During this process, xx have found xx, and we have fixed them. 
-We have also used AI to search for existing results as a search engine, and they have not been asked to write any discussion. 
-As an example, AI was asked to look for developed theories of optimal noise schedulers. 
-AI returned a list of papers~\citep[e.g.,][]{Sabour2024}, and we read them by ourselves.
+We have also used AI to search for existing results, proof technique, and related papers as a search engine, and they have not been asked to read the draft or write any discussion related to the draft. 
+As an example, we asked ChatGPT to search existing literature for proving Feynman--Kac path potential with non-semimartingale processes in general. 
+The model suggests the Clark--Ocone formula in~\citet{Nualart2006}, which inspired us, and we proved Theorem~\ref{thm:volterra-fk} with a much easier routine independently.
 The authors have used xx to 
 
 % Note: in this sample, the section number is hard-coded in. Following
