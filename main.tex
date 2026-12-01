@@ -1113,7 +1113,7 @@ where the former is a standard diffusion model and the later is that by replacin
 This isolates the noise scheduler perspective and tests if a Volterra process can be a better alternative to standard Brownian motion when constructing a diffusion model. 
 
 In both the two scenarios, we measure the performance with SWD and TV metrics which account for distributional and structural errors, respectively. 
-Technical details are in Appendix~\ref{}. 
+Technical details are in Appendix~\ref{app:checkerboard}. 
 The results and analysis are as follows.
 
 \begin{figure}[t!]
@@ -1982,21 +1982,22 @@ where the second line above is obtained via Fisher's identity in Lemma~\ref{lemm
 
 \section{Experiment settings}
 \label{app:experiment}
+In this section we detail the experiment settings. 
 
-\subsection{Checkerboard}
+\subsection{Checkerboard experiments}
 \label{app:checkerboard}
 The checkerboard distribution at $d=2$ is defined by a mixture of uniform distributions
 %
 \begin{equation*}
-    \pi^\mathsf{c}(x) \propto\sum_{i,j=1}^{4} \mathsf{Unif}_{[\frac{\sqrt{3}}{2}\,(i-3), \frac{\sqrt{3}}{2}\,(i-2)]\times[\frac{\sqrt{3}}{2}\,(j-3), \frac{\sqrt{3}}{2}\,(j-2)]}(x) \, \indicator_{(i+j) \, \mathrm{odd}}(x)
+    \pi^\mathsf{c}(x) \propto\sum_{i,j=1}^{4} \mathsf{Unif}_{[\frac{\sqrt{3}}{2}\,(i-3), \frac{\sqrt{3}}{2}\,(i-2)]\times[\frac{\sqrt{3}}{2}\,(j-3), \frac{\sqrt{3}}{2}\,(j-2)]}(x) \, \indicator_{i+j = \mathrm{even}}(x).
 \end{equation*}
 %
-The extension to even $d$ is defined by product $\pi(x)\propto \pi^{\mathrm{c}}(x_1, x_2) \, \pi^{\mathrm{c}}(x_3, x_4) \, \cdots \, \pi^{\mathrm{c}}(x_{d-1}, x_d)$, where the off-checkerboard dimensions are independent, for instance, $x_2, x_3$ are uniformly distributed on $[-\sqrt{3}, \sqrt{3}]^2$. 
+The extension to even $d$ is defined by product $\pi(x)\propto \pi^{\mathrm{c}}(x_1, x_2) \, \pi^{\mathrm{c}}(x_3, x_4) \, \cdots \, \pi^{\mathrm{c}}(x_{d-1}, x_d)$, where the off-checkerboard dimensions are independent, for instance, $x_2, x_3$ are independently uniformly distributed on $[-\sqrt{3}, \sqrt{3}]^2$. 
 
 For this checkerboard model, we use two error metrics. 
-The first is sliced Wasserstein distance (SWD) with Euclidean norm and random projection. 
+The first is sliced Wasserstein distance (SWD) using Euclidean norm and random projection. 
 This measures in average how the generative samples approximate the true distribution samples.
-To incorporate the checkerboard structure of this particular model, we also use a total variation metric by binned counting defined by
+To incorporate the checkerboard structure of this particular model, we also use a 2D total variation metric
 %
 \begin{equation*}
     \frac{1}{2} \Bigl(\sum_{i,j=1}^{16} \absbig{\widehat{P}_{i, j} - P_{i, j}} + 1 - \sum_{i,j=1}^{16} \widehat{P}_{i,j}\Bigr),
@@ -2005,7 +2006,9 @@ To incorporate the checkerboard structure of this particular model, we also use 
 where we discretise the checkerboad with $16\times 16$ uniform blocks, and $P_{i, j}$ stands for the true probability at block $(i, j)$ which is $P_{i, j} = 1 \, / \, 128$ if $(i, j)$ gives black otherwise $0$. 
 The $\widehat{P}_{i, j}$ stands for the approximate probability at the block computed by 2D histogram. 
 The TV error has an additional term $1 - \sum_{i,j=1}^{16} \widehat{P}_{i,j}$ to measure the samples that falls outside of the checkerboard.
-This TV error is useful to test if generative samples preserves the uniform grids geometry and is sensitive to samples falling outside of the black grids.
+This TV error is useful to test if generative samples preserves the uniform grids geometry and is sensitive to samples falling inside or outside of the black grids.
+We then apply the TV error pairwise for even $d$ and average the results across the pairs. 
+
 
 \begin{figure}[t!]
     \centering
