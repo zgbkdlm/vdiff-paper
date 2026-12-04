@@ -249,7 +249,7 @@ There are several different constructions of fBM in the literature, and dependin
 The textbook construction is via the Mandelbrot--van Ness kernel which integrates from infinite past time~\citep{Mandelbrot1968}, whereas Molchan--Golosov simplified the representation showing that integrating from $t=0$ as in Equation~\eqref{equ:fbm-volterra} is already sufficient to preserve the defining properties of fBM~\citep{Jost2008connection}.
 Another commonly used representation is via Holmgren--Riemann--Liouville kernel~\citep{Levy1953}, which has been exploited by~\citet{Nobis2024}. 
 Although the Riemann--Liouville construction has a simpler Volterra kernel than Equation~\eqref{equ:molchan-golosov}, the resulting Volterra process does not define the same object as a standard fBM $B$, and importantly, it loses the stationary increment property $B_t - B_s \sim \mathsf{N}(0, \abs{t - s}^{2\, H})$.
-Its stationary increment turns out to be a key enablement of establishing exact time reversal for fBMs, as it is a sufficient condition for the following class of processes. 
+This stationary increment turns out to be a key enablement of establishing exact time reversal for fBMs, as it is a sufficient condition for the following class of processes. 
 
 \begin{definition}[Admissible Volterra process]
     \label{def:admissible-volterra}
@@ -262,21 +262,22 @@ Its stationary increment turns out to be a key enablement of establishing exact 
     where $\overline{W}$ is a standard Brownian motion, and the kernel variance $\int^\tau_0 K(\tau, s)^2 \diff s < \infty$ is bounded for all $\tau\in[0, T]$. 
 \end{definition}
 
-It is immediate that a standard fBM in Definition~\ref{def:fbm} is an admissible Volterra process due to its stationary increments, and its reverse correspondence kernel $K$ happens to be the same as $K_H$. 
-This is due to the stationary increment which gives the same covariance functions for $B$ and $\overline{B}$.
-A natural question to ask, is whether there are processes satisfying Definition~\ref{def:admissible-volterra} other than standard fBMs. 
+It is immediate that a standard fBM in Definition~\ref{def:fbm} is an admissible Volterra process due to its stationary increments, and its reverse correspondence kernel $K$ happens to be the same as the forward $K_H$. 
+The reason is that the stationary increment gives the same covariance functions for $B$ and $\overline{B}$.
+A natural question to follow up, is whether there are intersting processes satisfying Definition~\ref{def:admissible-volterra} other than standard fBMs. 
 The answer depends on if $B$ is defined explicitly or implicitly. 
 
 For a given $B$ (with explicit forward-time kernel), it is in general hard to find a reverse correspondence $\overline{B}$ satisfying Definition~\ref{def:admissible-volterra}, apart from standard fBMs. 
 Notable counter-examples are integrated Wiener processes which are not admissible. 
-\citet[][Corollary 3.10]{Jiang2025} characterises conditions when $\overline{B}$ has a Volterra representation, but it remains challenging to explicitly identify the correspondence's kernel which needs to be used at generative time for sampling. 
+\citet[][Corollary 3.10]{Jiang2025} characterises conditions when $\overline{B}$ admits a Volterra representation, but it remains challenging to explicitly identify the correspondence's kernel which needs to be used at generative time for sampling. 
 
 However, the class of admissible Volterra process is larger if we instead assign the kernel $K$ explicitly and leave the forward construction of $B$ implied. 
 Specifically, choose any $K$ and a Brownian motion $\overline{W}$, \emph{define} $\overline{B}_\tau \coloneqq \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ and then \emph{define} $B_t \coloneqq \overline{B}_T - \overline{B}_{T-t}$.
 Then this $B$ is automatically an admissible Volterra process. 
 The choice of the kernel is flexible, as long as it satisfies the usual integratibility conditions. 
-Consequently, as we will show later, the construction of the Volterra diffusion model is also flexible without having to knowing the forward-time kernels explicitly.
-Throughout the paper, we follow this construction, and remark that \emph{the kernel $K$ is arbitrarily given instead of to be identified}. 
+A notable class of examples other than fBMs is of the form $K(t, s) = \sum_{i=1}^n c_i \, (t-s)^{a_i} \,\expp^{b_i\,(t-s)}$ covering integrated Wiener processes, Riemann--Liouville, Gamma kernels, and their mixtures~\citep{Abi2019}. 
+Consequently, as we will show later, the construction of the Volterra generative model is also flexible without having to knowing the forward-time kernels explicitly.
+Throughout the paper, we follow this construction, and remark that \emph{the kernel $K$ is given instead of to be identified, so that $B$ is always admissible}. 
 
 \subsection{Problem formulation}
 With the established definitions, the problem formulation then is as follows. 
@@ -294,7 +295,7 @@ Section~\ref{sec:ou} will generalise the construction to Ornstein--Uhlenbeck (OU
 
 Based on the noising model in Equation~\eqref{equ:fwd}, the marginal $X_t \sim \int \mathsf{N}(x_0, t^{2 \, H}) \diff \pi(x_0)$ and its distribution is denoted by $\pi_t$. 
 Note that the distribution $\pi_t$ is the same as that of a standard Brownian motion-driven model but at time $t^{2 \, H}$. 
-This already shows that, \emph{marginally}, the fractional model is a time transformation of a standard model, which we will detail and expand on in the path-level relation in the coming main theorem. 
+This already shows that, \emph{marginally}, the Volterra model is a time transformation of a standard model, which we will detail and expand on in the path-level relation in the coming main theorem. 
 
 Define the reverse time variable $\tau$ and the reverse process 
 %
@@ -329,7 +330,7 @@ To proceed, recall the reverse correspondence process
 %
 Clearly, $\overline{B}$ is independent of $X_0$. 
 As an important example, $\overline{B}$ is again an fBM in Definition~\ref{def:fbm} if $B$ is, since $\expec{\overline{B}_\tau} = 0$ and $\cov{\overline{B}_t, \overline{B}_s} = C(t, s)$. 
-The key observation is $Y_\tau = X_{T- \tau} = X_0 + B_{T-\tau}$, so that $Y_\tau = Y_0 - \overline{B}_\tau$, and that there exists a standard Brownian motion $\overline{W}$ giving the representation
+The key observation here is $Y_\tau = X_{T- \tau} = X_0 + B_{T-\tau}$, so that $Y_\tau = Y_0 - \overline{B}_\tau$, and that there exists a standard Brownian motion $\overline{W}$ giving the representation
 %
 \begin{equation}
     \begin{split}
@@ -338,7 +339,7 @@ The key observation is $Y_\tau = X_{T- \tau} = X_0 + B_{T-\tau}$, so that $Y_\ta
     \end{split}
 \end{equation}
 %
-However, this does not verify the hypothesis in Equation~\eqref{equ:y-hypothesis}, as the Brownian motion $\overline{W}$ is in its own forward-time filtration $\calF$, not in the generative filtration $\calG$ which is larger. 
+This representation is close to the hypothesis in Equation~\eqref{equ:y-hypothesis} but does not verify it, as the Brownian motion $\overline{W}$ is in its own forward-time filtration $\calF$, not in the generative filtration $\calG$ which is larger. 
 Under the filtration $\calG_\tau$, the process $\overline{W}_\tau$ is no longer a Brownian motion, since $Y_0 = X_T = X_0 + \overline{B}_T$ contains the future information beyond $\overline{W}_\tau$. 
 To address this, we perform a change-of-filtration, and show that $\overline{W}_\tau$ is a $\calG_\tau$-Brownian motion with a drift term, akin to using Girsanov theorem applied to change-of-measure problems. 
 This technique is also broadly known as enlargement of filtration~\citep{Yor1997, Jacod1985, Pardoux1986}, where $\calF$ here is enlarged by the initial random variable $Y_0$. 
@@ -1014,7 +1015,7 @@ Compared to other common techniques such as DPS which are biased, SMC give stati
 In this section, we develop computational methods to sample from the tilted Volterra diffusion model using SMC. 
 
 There are two challenges to apply an SMC sampler for Volterra diffusion models. 
-The first and foremost, is that the process $Y$ is non-Markov while SMC samplers demand Markov proposals. 
+The first and foremost, is that the process $Y$ is non-Markov while SMC samplers works more efficiently with Markovian structures. 
 The second and as in most SMC applications, is to construct good proposals for efficient sampling. 
 We begin by the simplest bootstrap version, and show how we can construct a Markov proposal for $Y$ to enable SMC sampling. 
 Recall Theorem~\ref{thm:rev} and Algorithm~\ref{algo:euler-volterra-lv1}:
@@ -2066,18 +2067,18 @@ We then apply the TV error pairwise for even $d$ and average the results across 
 \end{figure}
 
 \section{Declaration of AI usage}
-The idea and the development of the main results are independent of generative AI. 
-AI models were not used to produce the first technical note and the first draft, and we have made these two documents publicly available at \url{https://https://github.com/zgbkdlm/vdiff-paper}. 
-We also declare that AI models have not been asked to revise the language of the paper.
+The idea, problem formulation, and development of the main results are independent of generative AI. 
+AI models were not asked to generate the first technical note and the first draft, and we have made these two documents publicly available at \url{https://https://github.com/zgbkdlm/vdiff-paper}. 
+We also declare that AI models have not even been asked to revise the language of the paper.
 All texts are written by us.
 
 The part that we incorporated AI models are as follows. 
-After the first draft has been made, we have prompted Claude Code to act as a reviewer to provide feedback and find technical errors, and we have incorporated the feedback.
-We have also used AI to search for existing results including proof techniques and related work as a search engine, and during the process they did not see our draft or write any discussion directly related to this paper. 
-As an example, we asked ChatGPT to search existing literature for proving Feynman--Kac path potential with non-semimartingale processes in general. 
-The model suggested the Clark--Ocone formula in~\citet{Nualart2006}, which inspired us, but we did not take this approach and we proved Theorem~\ref{thm:volterra-fk} independently with a much easier routine.
-Claude Code has been used to 
-We have used Claude Code to 
+Prior to the draft, we have used AI to search for existing results including proof techniques and related work as a search engine. 
+During this process, the AI models were not provided with the context of the specific problems considered here.
+As an example, we asked ChatGPT to show existing approaches for proving Feynman--Kac path potential with non-semimartingale processes in general. 
+The model suggested the Clark--Ocone formula in~\citet{Nualart2006}, which inspired us, but we proved Theorem~\ref{thm:volterra-fk} independently by a much easier routine instead.
+After the first draft has been made, we have prompted Claude Code to act as a reviewer to provide feedback and find technical errors, and we have incorporated the feedback that we agree.
+Claude Code has been used to assist in coding and calculus, specifically, 1) the routinary calculus in Section~\ref{app:riemann-lin-geo-scheduler} was facilitated by \texttt{sympy} symbolic computation, 2) performing unit tests of implemented algorithms, 3) improving \texttt{matplotlib} codes for better visualisation, 4) and bash scripting for running experiments in a computation cluster. 
 
 % Note: in this sample, the section number is hard-coded in. Following
 % proper LaTeX conventions, it should properly be coded as a reference:
