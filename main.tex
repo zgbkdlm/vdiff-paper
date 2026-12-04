@@ -472,9 +472,9 @@ This is formally shown in the following main theorem.
     Substituting Equation~\eqref{equ:w-brownian} into $Y_\tau = Y_0 - \int^\tau_0 K(\tau, s) \diff \overline{W}_s$ and $Z_\tau = Y_0 - \int^\tau_0 K(T, s) \diff \overline{W}_s$ arrives at the result.
 \end{proof}
 
-Theorem~\ref{thm:rev} identifies the exact representation of the reversal $Y$, and we call this the \emph{Volterra diffusion model}. 
+Theorem~\ref{thm:rev} identifies the exact representation of the reversal $Y$, and we call this system the \emph{Volterra diffusion model}. 
 It is worth remarking that we barely made any technical assumptions on the data distribution $\pi$ apart from the existence of its score. 
-This is in contrast to the usual time reversal conditions that are implicit and hard to verify in practice~\citep{Haussmann1986}. 
+This is in contrast to the usual time reversal conditions which are implicit and hard to verify in practice~\citep{Haussmann1986}. 
 The simplification is due to the Gaussianity of the noising model construction, but on the other hand, the theorem does not generalise to non-linear noising cases. 
 Crucially, the reversal is indeed of the form in Equation~\eqref{equ:y-hypothesis} with a well-defined stochastic integral
 %
@@ -495,7 +495,7 @@ See Figure~\ref{fig:sample-paths-demo} for an illustration.
     \includegraphics[width=.99\linewidth]{figs/path_samples}
     \caption{Sample paths from a Volterra diffusion model with Molchan--Golosov kernel at different Hurst $H$ and $T=1$. 
     Contour plots represent a target distribution $\pi$, and all trajectories start from the origin. 
-    Note how $Z$ and $Y$ trajectories are pinned equally at initial and terminal times (red cross) from Theorem~\ref{thm:rev}, and how the kernel $K$ changes the transportation cost reflected by the path regularity.}
+    Note how $Z$ and $Y$ trajectories are pinned equally at initial and terminal times (red cross) from Theorem~\ref{thm:rev}, and how the kernel $K$ changes the path regularity reflected by the transportation cost.}
     \label{fig:sample-paths-demo}
 \end{figure}
 
@@ -539,7 +539,7 @@ In the next section, we show how to generalise the reversal to the OU Volterra s
     \caption{Admissible region (grey and closed boundary) when a standard diffusion model trained at $[0, T']$ can be used by an fBM Volterra diffusion at $[0, T]$. 
     We see that $T'=1$ is an expected turning point: 
     For fixed $T' < 1$, rougher $H$ demands smaller $T$, while for fixed $T' > 1$ it is the other way around. 
-    At $T'=T=1$, standard and fBM diffusion models are completely exchangeable.}
+    At the widely used setting $T'=T=1$, standard and fBM diffusion models are completely exchangeable.}
     \label{fig:H-T-region}
 \end{figure}
 
@@ -553,8 +553,8 @@ Therefore, in this section we generalise the time reversal result for the noisin
     \diff \widetilde{X}_t = \alpha_t \, \widetilde{X}_t \diff t + \beta_t \diff B_t, 
 \end{equation*}
 %
-where $(\alpha, \beta)$ constitute scalar noise schedulers. 
-The result is given in the following proposition.
+where $(\alpha, \beta)$ constitute a pair of scalar noise schedulers. 
+The result is as follows.
 
 \begin{proposition}
     \label{prop:ou-reversal}
@@ -590,22 +590,21 @@ The result is given in the following proposition.
         \widetilde{X}_t = \Phi_t \, X_0 + \Phi_t \, H_t, \quad H_t \coloneqq \int^t_0 \Phi_s^{-1} \, \beta_s \diff B_s, 
     \end{equation*}
     %
-    which is well defined based on the coefficients assumption. 
+    which is well defined based on the coefficients' assumption. 
     This is the time and state scaled version of Equation~\eqref{equ:fwd}. 
-    Similarly applying the EDM idea~\citep{Karras2022} and repeating the proof in Theorem~\ref{thm:rev} arrives at the result. 
+    Similarly applying the EDM transformation~\citep{Karras2022} and repeating the proof in Theorem~\ref{thm:rev} arrives at the result. 
     See Appendix~\ref{app:ou} for details. 
 \end{proof}
 
-In the proposition above, the essential difference compared to Theorem~\ref{thm:rev} is by replacing the Volterra kernel $K$ with $\varphi$ which takes the given time transformation into account, and by adding $\Phi$ for state scaling. 
-The kernel $\varphi$ needs to differentiate the noise schedule to decompose $\int^t_0\beta_s\diff B_s$, same as in EDM transformations. 
-If differentiating the noise scheduler is difficult, it is also possible to differentiate $K$ instead. 
-% but the differentiation can also takes on the $K$ side if $\partial K$ is easier to compute.
-When $K(t, s)= \indicator_{s\leq t}$, the result reduces to the standard OU diffusion model.
-However, for some notable Volterra processes, such as fBMs, it may require extensive calculus to obtain $\varphi$ even for linear noise schedulers, see Appendix~\ref{app:riemann-lin-geo-scheduler} for examples. 
+In the proposition above, the essential difference compared to Theorem~\ref{thm:rev} is by replacing the Volterra kernel $K$ with $\varphi$ which takes the given time transformation into account, and by adding the semigroup $\Phi$ for state scaling. 
+The kernel $\varphi$ needs to differentiate the noise scheduler to decompose $\int^t_0\beta_s\diff B_s$, same as in EDM transformations. 
+If differentiating the noise scheduler is difficult, it is also possible to differentiate $K$ instead by applying integration-by-parts in the other direction. 
+When $K(t, s)= \indicator_{s\leq t}$, the result reduces to the standard OU diffusion models.
+However, for some notable Volterra processes, such as Molchan--Golosov fBMs, it may require extensive calculus to obtain $\varphi$ in closed form even for linear noise schedulers, see Appendix~\ref{app:riemann-lin-geo-scheduler} for examples. 
 
 Recall the definition of admissible Volterra process, where the kernel $K$ is specified rather than implied from a given forward noising process. 
 The same principle applies to the OU extension too. 
-It is possible to directly choose a pair $(\varphi, \Phi)$ and leave the forward construction $(\alpha, \beta)$ implicit. 
+In practice we can directly choose a pair $(\varphi, \Phi)$ and leave the forward construction $(\alpha, \beta)$ implicit, to avoid difficult calculus. 
 
 The analogue of Corollary~\ref{corrollary:reuse-ve} for reusing pre-trained standard OU diffusion models is given in the following statement. 
 
@@ -635,9 +634,9 @@ The analogue of Corollary~\ref{corrollary:reuse-ve} for reusing pre-trained stan
 \subsection{Numerical scheme}
 \label{sec:integrators}
 In this section we establish numerical methods for Volterra diffusion models. 
-In particular, since the training of a Volterra diffusion model is the same as a standard diffusion model, we here focus on sampling of trained Volterra diffusion models. 
+In particular, since the training of a Volterra diffusion model follows the same routine as a standard diffusion model, we here focus on sampling of trained Volterra diffusion models. 
 To proceed, define a time partition $0 \eqcolon \tau_0 < \tau_1 < \tau_2 < \cdots < \tau_N\coloneqq T$, and the goal is to numerically sample from the paths $\{(Y_{\tau_i}, Z_{\tau_i})\}_{i=0}^N$ at the partition. 
-Recall Theorem~\ref{thm:rev} and write the equation at the time partition with
+Recall Theorem~\ref{thm:rev} and write the Volterra diffusion at the time partition with
 %
 \begin{equation}
     \begin{split}
@@ -646,18 +645,18 @@ Recall Theorem~\ref{thm:rev} and write the equation at the time partition with
     \end{split}
 \end{equation}
 %
-where sampling $Z$ is the same as with sampling from an SDE, and sampling $Y$ requires integrations along the time or along $Z$ as per Equation~\eqref{equ:y-z-integration}. 
+where sampling $Z$ is the same as with sampling from a conventional SDE, and sampling $Y$ requires further integrations along the time or along $Z$ as per Equation~\eqref{equ:y-z-integration}. 
 
 The commonly used Euler--Maruyama scheme~\citep{Ascione2024} does not efficiently apply here for a few reasons. 
 First and foremost, the Euler--Maruyama integrator requires pointwise evaluations of the kernel $K$, whereas many Volterra kernels contain singularities (e.g., Molchan--Golosov kernel in Definition~\ref{def:fbm} is singular at $K(\cdot, 0)$ and at diagonal).
 Although this can be numerically remedied, for instance, with midpoint evaluations instead of left-point, this does not work well with the second problem. 
-It has been well know that the Euler--Maruyama integrator suffers from fractional noises especially at the rough regime~\citep{Moritoki2027, Huang2023, Butkovsky2021}. 
-Generally, the Euler--Maruyama integrator for additive Volterra noise converges equally or worse than for a standard SDE. 
+It has been well known that the Euler--Maruyama integrator suffers from fractional noises especially at the rough regime~\citep{Moritoki2027, Huang2023, Butkovsky2021}. 
+Generally, the Euler--Maruyama integrator for SDEs with additive Volterra noise converges either at the same rate or worse than its application for a standard SDE. 
 This motivates us to develop a more efficient numerical method tailored to Volterra kernels. 
 
 A more efficient integrator can be developed based on the following observations.
-Although the kernel $K$ may admit singularities, the mapping $\phi\mapsto\int K(\cdot, u) \,\phi(u) \diff u$ and isometry $K\mapsto\int K(\cdot, u) \diff W_u$ are generally finite. 
-Moreover, for many Volterra kernels, their predictive variance
+Although the kernel $K$ may admit singularities, the mapping $\phi\mapsto\int K(\cdot, u) \,\phi(u) \diff u$ and the isometry $K\mapsto\int K(\cdot, u) \diff W_u$ are typically finite. 
+Moreover, for many Volterra kernels, their variance
 %
 \begin{equation}
     V(s, \tau) \coloneqq \int^\tau_0 K(s, u)^2 \diff u, \quad 0\leq \tau\leq s \leq T, \quad v_\tau = V(T, T) - V(T, \tau),
@@ -666,7 +665,7 @@ Moreover, for many Volterra kernels, their predictive variance
 %
 can be computed in closed form and numerically up to machine precision.
 See Appendix~\ref{app:molchan-variance-formula} for an important example. 
-Hence, for any test function $\phi$ we can introduce the approximation
+Hence, for any test integrand $\phi$ we can incorporate the approximation
 %
 \begin{equation*}
     \begin{split}
@@ -679,7 +678,9 @@ Hence, for any test function $\phi$ we can introduce the approximation
 where the last line above is arrived by the Cauchy--Schwartz bound which is tight. 
 In this way, we can integrate the driving noise for $Z$ exactly, and partially exactly for the drift $\int_{\tau_{j-1}}^{\tau_j} K(T, u)^2\,\grad\log\rho_u(Z_u)\diff u \approx V_{N, j} \, \grad\log\rho_{\tau_{j-1}}(Z_{\tau_{j-1}})$ which uses left-point approximation to the score. 
 The only error for simulating $Z$ would then be upper bounded by the integration of the non-linear score function, and this can be controlled by the number of score evaluations we are willing to take~\citep{Lu2022}. 
-The resulting numerical scheme, which we call Euler--Volterra, is presented in Algorithm~\ref{algo:euler-volterra-lv1}~\citep[cf.][]{Jourdain2025, Song2021scorebased}. 
+The resulting numerical scheme, which we call Euler--Volterra, is presented in Algorithm~\ref{algo:euler-volterra-lv1}~\citep[cf.][]{Jourdain2025}. 
+The algorithm is at the same form of~\citet[][Algo. 2]{Song2021scorebased} but the two are derived based on different principles.
+Moreover, when extending the scheme to the OU setting, the two no longer agree, and the Euler--Volterra integrator can still exactly integrates the linear part similar to exponential integrators. 
 
 \begin{algorithm2e}[t!]
     \SetAlgoLined
@@ -687,7 +688,7 @@ The resulting numerical scheme, which we call Euler--Volterra, is presented in A
     \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, and time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
     \KwOutputs{The generative approximate sample path $Y_{0}, Y_{1}, \ldots, Y_{N}$}
     Pre-compute a triangular matrix $\lbrace V_{i, j}\colon i=1,2,\ldots,N, j=1,2,\ldots, i \rbrace $\;
-    $Z_0 \gets Y_0 \sim \int \mathsf{N}(x_0, v_0) \diff \pi(x_0)$ \;
+    $Z_0 \gets Y_0 \sim \pi_{\mathrm{ref}} = \int \mathsf{N}(x_0, v_0) \diff \pi(x_0)$ \;
     \For{$k=1, 2, \ldots, N$}{%
         $\epsilon_k \sim \mathsf{N}(0, 1)$\;
         $Z_{k} \gets Z_{k-1} + s(Z_{k-1}, v_{k-1}) \, V_{N, k} - \sqrt{V_{N, k}}\,\epsilon_k$\;
@@ -697,7 +698,7 @@ The resulting numerical scheme, which we call Euler--Volterra, is presented in A
     \label{algo:euler-volterra-lv1}
 \end{algorithm2e}
 
-It is worth remarking that the approximation above does not simulate the driving noise of $Y$ exactly, and the drift approximation also introduces a Cauchy--Schwartz error. 
+It is worth remarking that the approximation above does not simulate the driving noise of $Y$ exactly, and its drift approximation also introduces a Cauchy--Schwartz error. 
 Thus it is suboptimal for simulating the \emph{path} of $Y$. 
 However, intriguingly, the numerically approximated terminal values $Z_{\tau_N} = Y_{\tau_N}$ happens to be equal too, regardless of the path-level approximations to $Y$. 
 The almost-sure equivalence $Z_T = Y_T$ in Theorem~\ref{thm:rev} is preserved by the Euler--Volterra scheme which is effectively an optimal integrator if the Volterra intermediate path of $Y$ is not of interest, and up the number of score evaluations that can be afforded. 
@@ -710,9 +711,9 @@ One strategy, which we call Euler--Volterra level 2, is to eliminate the introdu
 \end{equation*}
 %
 This will enable exact integration of the Volterra driving noise of $Y$ and also the drift of $Y$ up to the score approximation. 
-For exposition and the resulting algorithm, see Appendix~\ref{app:euler-volterra-lv2}. 
+For exposition of the resulting algorithm, see Appendix~\ref{app:euler-volterra-lv2}. 
 A caveat is that for some known Volterra kernels their predictive covariances are hardly available in closed form.
-Especially for the Molchan--Golosov kernel, we believe that a closed-form of the predictive covariance exists and can be similarly derived following the routine in Appendix~\ref{app:molchan-variance-formula}, but its formula would be too long to gain any numerical advantage than merely applying a quadrature approximation. 
+Especially for the Molchan--Golosov kernel, we believe that a closed-form of the predictive covariance exists and can be similarly derived following the routine in Appendix~\ref{app:molchan-variance-formula}, but its formula would be too extensive to gain any numerical advantage than merely applying a quadrature approximation. 
 In practice, the covariance can be numerically approximated via suitable quadrature methods, such as Gauss--Jacobi and tanh-sinh quadratures for singular kernels~\citep{Davis2007}. 
 
 \subsubsection{Exact Volterra path sampling via reciprocal bridge}
@@ -722,30 +723,29 @@ By Theorem~\ref{thm:rev}, $Z$ and $Y$ share exactly the same coupling between th
 By disintegration~\citep{Leonard2014, Shi2023}, the $Y$ intermediate path measure is $\int \bbP^Y_{\cond 0, T}(y_0, y_T) \diff \varGamma(y_0, y_T)$, where $\bbP^Y_{\cond 0, T}$ stand for the path measure of the Volterra bridge. 
 Therefore, sampling a path from $Y$ can be simplified as follows. 
 First, draw $(Z_0, Z_T)$ from the reversal, and then sample the Gaussian bridge of the noising process $\lbrace X_t = x_0 + B_t\colon x_0 = Z_T, X_T = Z_0\rbrace$. 
-Sampling from a Gaussian bridge can be done exactly at arbitrary time partition with Gaussian regression formula, as long as the Volterra covariance $\cov{\overline{B}_\tau, \overline{B}_s}$ is available, or if it can be progressively simulated from $K$~\citep[see, e.g.,][]{Gasbarra2007}. 
+Sampling from a Gaussian bridge can be done exactly at arbitrary time partition with Gaussian regression formula, as long as the Volterra covariance $\cov{\overline{B}_\tau, \overline{B}_s}$ is available, or if it can be progressively simulated based on $K$~\citep[see, e.g.,][]{Gasbarra2007}. 
 
-Therefore, numerically sampling a Volterra \emph{path} $Y$ does not always need to simulate Theorem~\ref{thm:rev}.
-However, this statement may not generalise to other integrators, as the Euler--Volterra integrator guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
+Therefore, numerically sampling a Volterra \emph{path} $Y$ becomes trivial and it does not always need to simulate Theorem~\ref{thm:rev}.
+However, this triviality may not generalise to all integrators and numerical settings, as the Euler--Volterra integrator guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
 When another numerical setting is used, the coupling obtained from discrete-time approximations to $Z$ and $Y$ may not be the same, for instance, using Euler--Maruyama naively. 
-It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge due to the discrete-time difference. 
+It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge, due differences in discrete time. 
 
 However, the reciprocal bridge approach does not always extend to conditional sampling problems. 
 When conditioning $Y$ over the entire path, the conditional coupling depends on the Volterra path, and it becomes non-trivial to reuse the couplings of standard diffusion models. 
-Progressively simulating the $Y$ reversal in Theorem~\ref{thm:rev} is still needed in this scenario.
-See Section~\ref{sec:feynman--kac} for exposition.
+Progressively simulating the $Y$ reversal in Theorem~\ref{thm:rev} is still needed in this scenario which we will elaborate in Section~\ref{sec:feynman--kac}.
 
 \subsubsection{Analysis of Volterra diffusion model for generative sampling}
 \label{sec:numerical-benefit}
 Corollaries~\ref{corrollary:reuse-ve} and~\ref{corrollary:reuse-ou} show that any Volterra diffusion model defines a transformation from a standard diffusion model, under a Volterra noise scheduling based on the kernel $K$.
 It remains to justify whether such an \emph{implied} noise scheduling is useful for generative sampling. 
-However, choosing a suitable noise scheduler for generative sampling is largely an engineering problem and is usually chosen by hand depending on applications. 
+However, choosing a suitable noise scheduler for generative sampling is largely an engineering problem and is typically chosen by hand depending on applications. 
 Recently, there has been established theoretical results, for instance, \citet{Sabour2024} show an optimal scheduler under Gaussian data, a specific integrator, and deterministic flow models. 
 Similarly, \citet[][Thm. 2.2]{Chen2023bound} and~\citet{Hurault2026} also show quantitative bounds to guide choosing a noise scheduler. 
 However, the technical conditions in these results do not generalise to the Volterra reversal and our specific Algorithm~\ref{algo:euler-volterra-lv1}. % need to triple check here, did't have much time to read in details.
-As such, in this section, we aim to explicitly identify cases when a Volterra scheduler is guaranteed to be better than commonly used schedulers under the Euler--Volterra integrator. 
+As such, in this section, we aim to explicitly identify the conditions when a Volterra scheduler is guaranteed to be better than commonly used schedulers under the Euler--Volterra integrator. 
 
 \paragraph{Settings} In this section only, we consider a data distribution $\pi = \mathsf{N}(m, \gamma)$ with $\gamma>0$ similar to~\citet{Sabour2024, Pierret2025} in order to obtain analytical and conclusive results. 
-To compare various noise schedulers, we take on the EDM framework~\citep{Karras2022}, since different noise schedulers essentially define different time transformations.
+To compare various noise schedulers, we take on the EDM framework~\citep{Karras2022}, since different schedulers essentially operate on a same diffusion model with different time transforms.
 We can then unify different diffusion models sampled by Algorithm~\ref{algo:euler-volterra-lv1} as 
 %
 \begin{equation}
@@ -753,9 +753,9 @@ We can then unify different diffusion models sampled by Algorithm~\ref{algo:eule
     \label{label:num-analysis-z}
 \end{equation}
 %
-where the score $s$ here is that of a standard variance-exploding model which simplifies to $s(x, t) = -(x - m) \, / \, (\gamma + t)$, and $\eta$ stands for any scheduler that defines  a time transformation $\tau\mapsto v^\eta_\tau \coloneqq \int^T_\tau \eta_{T-u}^2 \diff u$, also known as the reverse-time predictive variance. 
-Throughout, assume that $v_N^\eta < v_{N-1}^\eta < \cdots < v_0^\eta$. 
-With a slight abuse of notation, we use subscript $k$ to denote discrete time, for example, $v_k = v_{\tau_k}$, if the context is already clear. 
+where the score $s$ here is that of a standard variance-exploding model which simplifies to $s(x, t) = -(x - m) \, / \, (\gamma + t)$, and $\eta$ stands for any scheduler that defines  a time transformation $\tau\mapsto v^\eta_\tau \coloneqq \int^T_\tau \eta_{T-u}^2 \diff u$, also called as the reverse-time predictive variance previously. 
+Throughout, assume that $v_N^\eta < v_{N-1}^\eta < \cdots < v_0^\eta$ so that a trivial $\eta\equiv 0$ scheduler is excluded. 
+With a slight abuse of notation, we use subscript $k$ to denote discrete time, for example, $v_k = v_{\tau_k}$, if the context makes no confusion. 
 The goal is to compare the estimate $\widehat{Z}_N^\eta$ under different scheduler $\eta$ when evaluating the update in Equation~\eqref{label:num-analysis-z} at uniform time grid. 
 Denote the estimate by $\widehat{Z}^\eta_N \sim \mathsf{N}(m, \widehat{\gamma}^\eta_N)$. 
 We then show two results as follows. 
@@ -780,44 +780,41 @@ We then show two results as follows.
 \end{proposition}
 \begin{proof}
     For any scheduler $\eta$, since everything in the Euler step is linear Gaussian, we can derive the variance estimate $\widehat{\gamma}^\eta_N$ explicitly~\citep{Pierret2025}.
-    Once the propagation of the marginal variance is established, the work left are algebras and fractional calculus. 
-    See Appendix~\ref{app:proof-scheduler-compare} for details. 
+    Once the propagation of marginal variances is clear, the work left are routinary calculus. 
+    See Appendix~\ref{app:proof-scheduler-compare}. 
 \end{proof}
 
+\begin{figure}[t!]
+    \centering
+    \includegraphics[width=.99\linewidth]{figs/region-frac-vs-common}
+    \caption{Comparison to four commonly used noise schedulers and the corresponding region in Equations~(\ref{equ:fractional-better-regime}, top row) and~(\ref{equ:fractional-better-regime-better}, bottom row), see Appendix~\ref{app:admissible-region-plot-details} for details. 
+        We see that the sufficient region (grey) where the Volterra diffusion model is better is non-empty when compared to popular schedulers, and the region expands as the target variance $\gamma\to0$ (diagonal filled). 
+        Moreover, the Volterra model is better at coarse time grid $T\,/\,N$, but at fine grid the rough regime does not improve in general. 
+        When two diffusion models share the same initial Gaussian, the sufficient region becomes empty when compared to linear and geometric schedulers.}
+    \label{fig:volterra-vs-other-schedulers}
+\end{figure}
+
 The first part of the result above compares any two noise schedulers for standard variance exploding models using the Euler--Volterra integrator~\citep[cf.][Eq. 47]{Song2021scorebased}. 
-For a Gaussian target, the error of a noise scheduler $f$ is upper bounded by its maximum slope $\zeta_f$, target variance $\gamma$, and the last step (in denoising time) noise level $v_{N-1}^f$, which is 
+For a Gaussian target, the error of a noise scheduler $f$ is upper bounded by its maximum slope $\zeta_f$, target variance $\gamma$, and the last step (in generative time) noise level $v_{N-1}^f$, which is 
 %
 \begin{equation}
     \widehat{\gamma}_N^f - \gamma \leq v^f_{N-1} + (\zeta_f - 1) \, \gamma.
     \label{equ:integrator-error-bound}
 \end{equation}
 %
-Therefore, to reduce the error bound, an ideal scheduler should aim at small final noising level $v_{N-1}^f$ and a small bounded geometric progression $\lbrace v_{k-1}^f\,/\,v_{k}^f \rbrace$, under constraint $v_0^f \, / \, v_{N-1}^f \leq \zeta_f^{N-1}$.
+Therefore, to reduce the error \emph{bound}, an ideal scheduler should aim at small final noising level $v_{N-1}^f$ and a small bounded geometric progression $\lbrace v_{k-1}^f\,/\,v_{k}^f \rbrace$, under constraint $v_0^f \, / \, v_{N-1}^f \leq \zeta_f^{N-1}$.
 This is consistent with common practice for noising scheduler design. 
-%Since $v^f_\tau = \int^T_\tau f_u^2\diff u$, it means that the optimal scheduler $g_t$ for this particular target and integrator should be exponential in continuous time $t$. 
-%This aligns with 
-%On the other hand, the Molchan--Golosov kernel $K$ is not 
 
 The second part of Proposition~\ref{prop:scheduler-compare} makes a specific comparison between a standard diffusion model and the Volterra diffusion model with fractional kernel. 
 For any given arbitrary scheduler $g$, the condition defines a \emph{sufficient} admissible region on $(T, N, H)$ such that the Volterra diffusion model gives less error. 
 In general, the region is non-empty especially for $H>1\,/\,2$ with small target variance $\gamma$. 
 At the extreme case $\gamma = 0$, the condition simplifies to $(T\,/\,N)^{2\,H} \leq v^g_{N-1}$, meaning that the Volterra diffusion model always improves upon $v^g$ that is polynomial in $T\,/\,N$ of exponent lower than $2\,H$.
-This implies that for Gaussian-like data with small variance, the Volterra diffusion model at the smooth regime $H>1\,/\,2$ can be provably useful. 
+This implies that for Gaussian-like data with small variance, the fractional diffusion model at the smooth regime $H>1\,/\,2$ can be provably useful. 
 See Figure~\ref{fig:volterra-vs-other-schedulers} for an illustration.
 
-\begin{figure}
-    \centering
-    \includegraphics[width=.99\linewidth]{figs/region-frac-vs-common}
-    \caption{Comparison to four commonly used noise schedulers and the corresponding region in Equations~(\ref{equ:fractional-better-regime}, top row) and~(\ref{equ:fractional-better-regime-better}, bottom row), see Appendix~\ref{app:admissible-region-plot-details} for details. 
-    We see that the sufficient region (grey) where the Volterra diffusion model is better is non-empty when compared to popular schedulers, and the region expands as the target variance $\gamma\to0$ (diagonal filled). 
-    Moreover, the Volterra model is better at coarse time grid $T\,/\,N$, but at fine grid the rough regime does not improve in general. 
-    When two diffusion models share the same initial Gaussian, the sufficient region becomes empty when compared to linear and geometric schedulers.}
-    \label{fig:volterra-vs-other-schedulers}
-\end{figure}
-
 Proposition~\ref{prop:scheduler-compare} has an implicit assumption that the two diffusion models start at their own reference Gaussian with variances $v_0^f$ and $v_0^g$. 
-This gives a trivially best scheduler $f \equiv 0$ so that the diffusion model does not move from data distribution. 
-For a more informative comparison, we need to choose a common $v^f_0=v^g_0=v_0$, then Equation~\eqref{equ:fractional-better-regime} adapts to
+This implies a trivially best scheduler $f \equiv 0$ so that the diffusion model does not move from data distribution. 
+For a more useful comparison, we need to choose a common $v^f_0=v^g_0=v_0$, then Equation~\eqref{equ:fractional-better-regime} adapts to
 %
 \begin{equation}
     \frac{v_0}{N^{2\,H}} + \frac{2^{2\,H+1}\,H}{c_H}\,\gamma \leq v^g_{N-1},
@@ -825,16 +822,18 @@ For a more informative comparison, we need to choose a common $v^f_0=v^g_0=v_0$,
 \end{equation}
 %
 where the fractional kernel is scaled to $f_t = \sqrt{v_0 \, /\, T^{2\, H}}\,K_H(T, T-t)$. 
+The illustration is shown at the second row of Figure~\ref{fig:volterra-vs-other-schedulers} where we see the the fractional noise scheduler can only guarantee to better than constant scheduler in common numerical settings. 
+This is also empirically reflected by our experiments in Section~\ref{sec:experiments}.
 
 As a remark, for the setting considered here, there exists an optimal scheduler that minimises the actual error in Equation~\eqref{equ:app-integrator-error}, and the scheduler defined by the Volterra diffusion model is unlikely the optimal one.
-However, the optimality is specific to a target distribution, a diffusion model construction, and an integrator choice. 
-Moreover, the advantage condition of the Volterra diffusion model in Equation~\eqref{equ:fractional-better-regime} is only a sufficient one. 
-For general situations the exact optimal scheduler is hard to obtain, since this is an optimisation problem in function space. 
-Whether or not the Volterra diffusion model is useful can only be justified empirically.
+However, the optimality is specific to the considered target distribution, diffusion model construction, and integrator choice. 
+Moreover, the advantage conditions of the fractional diffusion model in Equations~\eqref{equ:fractional-better-regime} and~\eqref{equ:fractional-better-regime-better} are only sufficient ones. 
+For general situations the exact optimal scheduler is hard to obtain analytically, since this is an optimisation problem in function space. 
+Whether or not a Volterra diffusion model is useful can only be justified empirically in practice.
 
-As suggested by Proposition~\ref{prop:scheduler-compare} and the error in Equation~\eqref{equ:app-integrator-error}, there can be an optimal Volterra parameter setting minimising the error. 
+As suggested by Proposition~\ref{prop:scheduler-compare}, the error in Equation~\eqref{equ:app-integrator-error}, and Figure~\ref{fig:volterra-vs-other-schedulers}, there is often an optimal Volterra parameter setting minimising the error. 
 In practice, the choice of the Volterra parameter, such as $H$ for fBM, should be optimised from data~\citep{Benita2025}. 
-With a fixed integrator, time partition, and Gaussian approximation to the data distribution $\pi$, one can obtain $\widehat{H} = \argmin_{H} \abs{\widehat{\gamma}_N - \gamma}$ via numerical optimisation and in a similar way for multivariate cases and other data approximations. 
+With a fixed integrator, time partition, and Gaussian approximation to the data distribution $\pi$, one can obtain an approximate  $\widehat{H} = \argmin_{H} \abs{\widehat{\gamma}_N - \gamma}$ via numerical optimisation and in a similar way for multivariate cases and other data distribution approximations. 
 
 \begin{figure}[t!]
     \centering
@@ -842,8 +841,6 @@ With a fixed integrator, time partition, and Gaussian approximation to the data 
     \caption{Illustration of schedulers $g$ and their variances $v$. Due to the Molchan--Golosov kernel singularity, their $g$ is truncated numerically near $t=0$ and $t=1$. }
     \label{fig:scheduler-vis}
 \end{figure}
-
-% TODOs: two results left to prove.
 
 \section{Conditional Volterra diffusion models}
 \label{sec:cond}
@@ -1621,7 +1618,7 @@ The resulting Euler--Volterra level 2 is shown in Algorithm~\ref{algo:euler-volt
     \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, and time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$}
     \KwOutputs{The generative approximate sample path $Y_{0}, Y_{1}, \ldots, Y_{N}$}
     Pre-compute the covariance matrix $\Sigma$ of $(F_1, \ldots, F_N, \calY_{1}, \ldots, \calY_{N-1})$ in Equation~\eqref{equ:euler-volterra-lv2-cov}\;
-    $Z_0 \gets Y_0 \sim \int \mathsf{N}(x_0, v_0) \diff \pi(x_0)$ \;
+    $Z_0 \gets Y_0 \sim \pi_{\mathrm{ref}} = \int \mathsf{N}(x_0, v_0) \diff \pi(x_0)$ \;
     $(F_1, \ldots, F_N, \calY_{1}, \ldots, \calY_{N-1}) \sim \mathsf{N}(0, \Sigma)$\;
     $\calY_N \gets \sum_{j=1}^N F_j$\;
     \For{$k=1, 2, \ldots, N$}{%
@@ -1971,7 +1968,7 @@ Substituting the change-of-Brownian back to the identity $Y_\tau = Y_0 - \int^\t
     \KwInputs{(Pre-trained) score $s$ as in Corollary~\ref{corrollary:reuse-ve}, time grid $0 = \tau_0 < \tau_1 < \cdots < \tau_N = T$, number of samples $J$}
     \KwOutputs{Weighted paths $\lbrace (w^j_N, Y_0^j, Y_1^j, \ldots, Y_N^j) \rbrace_{j=1}^J$}
     Pre-compute a triangular matrix $\lbrace V_{i, j}\colon i=1,2,\ldots,N, j=1,2,\ldots, i \rbrace $\;
-    $Z_0^j \sim \int \mathsf{N}(x_0, v_0) \diff \pi(x_0)$ \tcp*{For $j=1,2,\ldots, J$}
+    $Z_0^j \sim \pi_{\mathrm{ref}} = \int \mathsf{N}(x_0, v_0) \diff \pi(x_0)$ \tcp*{For $j=1,2,\ldots, J$}
     $w_0^j \gets 1 \, / \, J$ \tcp*{For $j=1,2,\ldots, J$}
     \For{$k=1, 2, \ldots, N$}{%
         Resample $\{ (w_{k-1}^j, Z_{0:k-1}^j) \}_{j=1}^J$ if needed \;
