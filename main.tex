@@ -74,21 +74,20 @@
        \addr Division of Statistics and Machine Learning\\
        Link\"{o}ping University, Sweden
        \AND
-       \name Jiayi Kang \email xxx@xxx \\
-       \addr xxx\\
-       xxx
+       \name Jiayi Kang \email kangjiayi@himis-sz.cn \\
+      \addr Hetao Institute of Mathematics and Interdisciplinary Sciences \\
+      Shenzhen, Guangdong, China
        \AND
-       \name Rembert Daems \email xxx@xxx \\
-       \addr xxx\\
-       xxx
+       \name Rembert Daems \email rembert@daems.me \\
+       \addr Independent Researcher\\
+       \url{https://rembert.daems.me}
        \AND
-       \name Manfred Opper \email xxx@xxx \\
-       \addr xxx\\
-       xxx
+       \name Manfred Opper \email manfred.opper@tu-berlin.de \\
+       \addr TU Berlin, Germany
        \AND
-       \name Christian Andersson Naesseth \email xxx@xxx \\
-       \addr xxx\\
-       xxx\\
+       \name Christian Andersson Naesseth \email christian.a.naesseth@uva.nl \\
+       \addr Informatics Institute\\
+       University of Amsterdam, Netherlands\\
 }
 
 \editor{My editor}
@@ -96,7 +95,7 @@
 \maketitle
 
 \begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
-We develop a new time reversal theory for generative diffusion models driven by Gaussian Volterra noising processes, covering fractional Brownian motion of arbitrary Hurst index. 
+We develop a new time reversal theory for generative diffusion models driven by Gaussian Volterra noising processes, including fractional Brownian motion of arbitrary Hurst index. 
 In contrast to prior work, our time reversal is exact and is in closed form. 
 We show that any (unconditional) Volterra diffusion model in continuous-time is completely described by a standard diffusion model with time transformation and memory integration. 
 Moreover, we show the conditional versions of the time reversal also in closed form, in the sense of Doob's transform and Feynman--Kac path potentials, enabling efficient posterior sampling over Volterra path.
@@ -178,7 +177,7 @@ However, neither of the two results explicitly derived closed form formulation o
 On the other hand, \citet{Nobis2024} avoided the technical challenge by incorporating approximations. 
 More specifically, they project the fractional Brownian motion $B \approx \sum_{j=1}^J \omega_j \, \Upsilon^j$ onto a weighted system of correlated Ornstein--Uhlenbeck processes $\lbrace \Upsilon^j \rbrace_{j=1}^J$, and then they reverse $X_0 + \sum_{j=1}^J \omega_j \, \Upsilon^j$ instead, which is Markov and semimartingale, by applying the canonical time reversal theorem~\citep{Anderson1982}. 
 Although they show improvements over existing models empirically, several technical concerns remain. 
-Indeed the Markov approximation $\sum_{j=1}^J w_j \, \Upsilon^j$ of the fractional Brownian motion converges to $B$ as $J\to \infty$ in a norm uniform in $[0, T]$~\citep{Carmona1998, Carmona2000}, this does not imply the convergence of the approximate reversal of $X_0 + \sum_{j=1}^J w_j \, \Upsilon^j$. 
+Indeed the Markov approximation $\sum_{j=1}^J w_j \, \Upsilon^j$ of the fractional Brownian motion converges to $B$ as $J\to \infty$ in a norm uniform in $[0, T]$~\citep{Carmona1998, Carmona2000, Harms2019affine}, this does not automatically imply the convergence of the approximate reversal representation. 
 We hypothesise that the approximate reversal may converge, however, it is nevertheless unclear what it will converge to. 
 % \citet{Nobis2024} also empirically observed that when increasing $J$, xxx. 
 Apart from the convergence issue, in terms of computation, their fractional models rely on an augmented score which requires training a fractional model specifically, whereas \citet{Jia2026volterra} improved on the work showing that the training can be removed. 
@@ -226,7 +225,7 @@ Let us begin by recalling the classics of fractional Brownian motion (fBM) which
     \end{equation}
     %
     for all $t>0$, $s>0$. 
-    Moreover, it is called a Molchan--Golosov fBM if 
+    Moreover, it is called a Molchan--Golosov fBM representation if 
     %
     \begin{equation}
         B_t = \int^t_0 K_H(t, s) \diff W_s, \quad t>0,
@@ -245,7 +244,8 @@ Let us begin by recalling the classics of fractional Brownian motion (fBM) which
     %
 \end{definition}
 
-There are several different constructions of fBM in the literature, and depending on the choice of the Volterra kernel, properties of fBM may vary. 
+% There are several different constructions of fBM in the literature, and depending on the choice of the Volterra kernel, properties of fBM may vary. 
+Depending on the choice of the fBM Volterra kernel, properties of fBM may vary. 
 The textbook construction is via the Mandelbrot--van Ness kernel which integrates from infinite past time~\citep{Mandelbrot1968}, whereas Molchan--Golosov simplified the representation showing that integrating from $t=0$ as in Equation~\eqref{equ:fbm-volterra} is already sufficient to preserve the defining properties of fBM~\citep{Jost2008connection}.
 Another commonly used representation is via Holmgren--Riemann--Liouville kernel~\citep{Levy1953}, which has been exploited by~\citet{Nobis2024}. 
 Although the Riemann--Liouville construction has a simpler Volterra kernel than Equation~\eqref{equ:molchan-golosov}, the resulting Volterra process does not define the same object as a standard fBM $B$, and importantly, it loses the stationary increment property $B_t - B_s \sim \mathsf{N}(0, \abs{t - s}^{2\, H})$.
@@ -368,7 +368,7 @@ It remains to identify the drift term, and we arrive at the following intermedia
         \expecbig{\overline{W}_{\tau+\Delta} - \overline{W}_\tau \cond \calG_\tau} = -\grad\log \rho_\tau(Z_\tau)\int^{\tau+\Delta}_\tau K(T, s) \diff s,
     \end{equation*}
     %
-    where $\rho_r$ denotes the marginal distribution of $Z_\tau$. 
+    where $\rho_\tau$ denotes the marginal distribution of $Z_\tau$. 
 \end{lemma}
 \begin{proof}
     Based on the definition of $Z_\tau$, we have $Y_0 = Z_\tau + Q_\tau$, where the projection $Q_\tau = \expecbig{\overline{B}_T \cond \calF_\tau}$ is $\calF_\tau$-measurable. 
@@ -516,9 +516,10 @@ See also Figure~\ref{fig:H-T-region} for an illustration.
     For any standard variance-exploding diffusion model $\mathring{X}_t = X_0 + \mathring{W}_t$ on $[0, T']$ with score $s(\cdot, t)$ of $\mathring{X}_t$, satisfying $T' \geq v_0$, we have
     %
     \begin{equation}
-        \grad\log\rho_\tau(x) = s(x, v_\tau), \quad x\in\R^d, \quad \tau \in [0, T].
+        \grad\log\rho_\tau(x) = s(x, v_\tau), \quad x\in\R^d, \quad \tau \in [0, T],
     \end{equation}
     %
+    with $v_\tau$ defined in Equation~\eqref{equ:v}.
     Moreover, if the Volterra noise $B$ is an fBM with Hurst index $H$, then the condition $T'\geq v_0$ explicates to $\lbrace (H, T)\colon T^{2 \, H} \leq T', H\in(0, 1)\rbrace$.
 \end{corollary}
 \begin{proof}
@@ -536,10 +537,10 @@ In the next section, we show how to generalise the reversal to the OU Volterra s
 \begin{figure}[t!]
     \centering
     \includegraphics[width=.99\linewidth]{figs/feasible_region}
-    \caption{Admissible region (grey and closed boundary) when a standard diffusion model trained at $[0, T']$ can be used by an fBM Volterra diffusion at $[0, T]$. 
+    \caption{Region (grey and closed boundary) when a standard diffusion model trained at $[0, T']$ can be used by an fBM Volterra diffusion at $[0, T]$. 
     We see that $T'=1$ is an expected turning point: 
     For fixed $T' < 1$, rougher $H$ demands smaller $T$, while for fixed $T' > 1$ it is the other way around. 
-    At the widely used setting $T'=T=1$, standard and fBM diffusion models are completely exchangeable.}
+    At the widely used setting $T'=T=1$, standard and fBM diffusion models are completely exchangeable in their scores.}
     \label{fig:H-T-region}
 \end{figure}
 
@@ -558,7 +559,7 @@ The result is as follows.
 
 \begin{proposition}
     \label{prop:ou-reversal}
-    Suppose that $\int^T_0 \abs{\alpha_s} \diff s < \infty$ and $\int^T_0 \beta_s^2 \diff s < \infty$, and let  
+    Suppose that $\int^T_0 \abs{\alpha_s} \diff s < \infty$ and $\int^T_0 \beta_s^2 \, K(T, s)^2 \diff s < \infty$, and let  
     %
     \begin{equation}
         \widetilde{X}_t = X_0 + \int^t_0 \alpha_s \, \widetilde{X}_s \diff s + \int_0^t \beta_s \diff B_s, \quad t \in [0, T]. 
@@ -675,7 +676,7 @@ Hence, for any test integrand $\phi$ we can incorporate the approximation
     \end{split}
 \end{equation*}
 %
-where the last line above is arrived by the Cauchy--Schwartz bound which is tight. 
+where the last line above is approximated by the Cauchy--Schwartz bound which is tight but may also ignore negative covariances.
 In this way, we can integrate the driving noise for $Z$ exactly, and partially exactly for the drift $\int_{\tau_{j-1}}^{\tau_j} K(T, u)^2\,\grad\log\rho_u(Z_u)\diff u \approx V_{N, j} \, \grad\log\rho_{\tau_{j-1}}(Z_{\tau_{j-1}})$ which uses left-point approximation to the score. 
 The only error for simulating $Z$ would then be upper bounded by the integration of the non-linear score function, and this can be controlled by the number of score evaluations we are willing to take~\citep{Lu2022}. 
 The resulting numerical scheme, which we call Euler--Volterra, is presented in Algorithm~\ref{algo:euler-volterra-lv1}~\citep[cf.][]{Jourdain2025}. 
@@ -725,12 +726,12 @@ Therefore, sampling a path from $Y$ can be simplified as follows.
 First, draw $(Z_0, Z_T)$ from the reversal, and then sample the Gaussian bridge of the noising process $\lbrace X_t = x_0 + B_t\colon x_0 = Z_T, X_T = Z_0\rbrace$. 
 Sampling from a Gaussian bridge can be done exactly at arbitrary time partition with Gaussian regression formula, as long as the Volterra covariance $\cov{\overline{B}_\tau, \overline{B}_s}$ is available, or if it can be progressively simulated based on $K$~\citep[see, e.g.,][]{Gasbarra2007}. 
 
-Therefore, numerically sampling a Volterra \emph{path} $Y$ becomes trivial and it does not always need to simulate Theorem~\ref{thm:rev}.
-However, this triviality may not generalise to all integrators and numerical settings, as the Euler--Volterra integrator guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
-When another numerical setting is used, the coupling obtained from discrete-time approximations to $Z$ and $Y$ may not be the same, for instance, using Euler--Maruyama naively. 
-It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge, due differences in discrete time. 
+Therefore, numerically sampling a Volterra \emph{path} $Y$ becomes trivial and it does not always need to simulate Theorem~\ref{thm:rev} with an integrator.
+The triviality comes from the fact that the numerical setting here guarantees $Z_{\tau_N} = Y_{\tau_N}$ even with discrete-time approximations, keeping the coupling $(Z_0, Z_{\tau_N})$ and $(Y_0, Y_{\tau_N})$ equal in both continuous and discrete times. 
+When another numerical setting is used, the couplings obtained from discrete-time approximations to $Z$ and $Y$ may not be the same, for instance, using Euler--Maruyama naively. 
+It then becomes a matter of practical choice whether one should simulate Theorem~\ref{thm:rev} progressively in time or via the reciprocal bridge, due their coupling differences in discrete time. 
 
-However, the reciprocal bridge approach does not always extend to conditional sampling problems. 
+However, the triviality from the reciprocal bridge does not always extend to conditional sampling problems. 
 When conditioning $Y$ over the entire path, the conditional coupling depends on the Volterra path, and it becomes non-trivial to reuse the couplings of standard diffusion models. 
 Progressively simulating the $Y$ reversal in Theorem~\ref{thm:rev} is still needed in this scenario which we will elaborate in Section~\ref{sec:feynman--kac}.
 
@@ -1134,7 +1135,7 @@ The another scenario focuses on comparing
     \diff \mathring{X}_t = g_{t} \diff \mathring{W}_t \quad \text{against}\quad\diff X_t = g_t \diff B_t
 \end{equation*}
 %
-where the former is a standard diffusion model and the later is that by replacing the driven term with a Volterra process $B$, both under the same noise scheduler $g$. 
+where the former is a standard diffusion model and the latter is that by replacing the driven term with a Volterra process $B$, both under the same noise scheduler $g$. 
 This isolates the noise scheduler perspective and tests if a Volterra process can be a better replacement to standard Brownian motion when constructing a diffusion model for generative sampling. 
 Alternatively, this can also be viewed as comparing $g$ and the associated $\varphi$ at the first scenario.
 
@@ -1263,7 +1264,7 @@ The authors would like to thank Gabriel Nobis for discussions.}
         \calE_\tau = \exp\biggl(\int^\tau_0 \innerp{\theta_u, \diff W_u} - \frac{1}{2} \int^\tau_0 \norm{\theta_u}_2^2 \diff u\biggr)
     \end{equation}
     %
-    defines a change of measure $\diff \bbM \, / \diff \bbP = \calE_\tau$ on $\calG_\tau$. 
+    does define a change of measure $\diff \bbM \, / \diff \bbP = \calE_\tau$ on $\calG_\tau$. 
     Thus by Girsanov, $Z_\tau = Z_0 - \int^\tau_0 K(T, u) \diff W^\bbM_u$, where $W^\bbM$ is a $(\bbM, \calG)$-Brownian motion. 
     Hence $Z$ is Markov on $\bbM$. 
     Now by the change of measure, we have
@@ -1356,8 +1357,7 @@ Also applying the isometry, we have an upper bound for the predictive variance
 The lower bound of $v_\tau$ is hard to identified explicitly, but \citet[][Eq. 2.2]{Galeati2024} show that there exists a constant $\delta_H>0$ such that $v_\tau \geq \delta_H \,\abs{T-\tau}^{2 \, H}$. 
 Also due to the upper bound, the constant $\delta_H \leq 1$ cannot be larger than one. 
 Moreover, \citet[][Prop. 3.3]{Sottinen2017} show the asymptotics that $v_\tau = \frac{c_H}{2\,H} \, (T-\tau)^{2\,H} + o((T-\tau)^{2\,H})$, hence, the constant $\delta_H \leq c_H \, / \, (2\,H)$ must be smaller than that leading factor. 
-It is an interesting question whether $c_H \, / \, (2\,H)$ is tight, but this is not within the scope of the paper. 
-Finally,
+Finally, combined with the kernel lower bound in~\citet[][Eq. 2.15]{Hao2026} we have
 %
 \begin{equation}
     v_\tau \geq \frac{c_H}{2\,H}\,(T-\tau)^{2\,H}.
