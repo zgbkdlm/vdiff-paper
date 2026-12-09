@@ -23,7 +23,7 @@ Please find the preprint at https://arxiv.org/abs/2612.12799 cite our paper usin
 ```bibtex
 @article{Zhao2026vdiff,
     title = {Time reversal of Volterra generative diffusion models},
-    author = {Zhao, Zheng and Kang, Jiayi and Daems, Rembert and Opper, Manfred and Naesseth Andersson, Christian},
+    author = {Zhao, Zheng and Kang, Jiayi and Daems, Rembert and Opper, Manfred and Naesseth, Christian Andersson},
     journal = {arXiv preprint arXiv:2612.12799},
     year = {2026}
 }
